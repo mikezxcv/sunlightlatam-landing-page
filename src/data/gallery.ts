@@ -1,3 +1,11 @@
+import montajeConVistaAlVolcan from "../assets/galeria/montaje-con-vista-al-volcan.jpeg";
+import estructuraEnAzotea from "../assets/galeria/estructura-en-azotea.jpeg";
+import perforacionEnAzotea from "../assets/galeria/perforacion-en-azotea.jpeg";
+import tecnicoEnPretil from "../assets/galeria/tecnico-en-pretil.jpeg";
+import equipoEnPretil from "../assets/galeria/equipo-en-pretil.jpeg";
+import equipoEnAzotea from "../assets/galeria/equipo-en-azotea.jpeg";
+import anclajeEnPretil from "../assets/galeria/anclaje-en-pretil.jpeg";
+import revisionBajoRejilla from "../assets/galeria/revision-bajo-rejilla.jpeg";
 import cubiertaComercial from "../assets/galeria/cubierta-comercial.jpeg";
 import revisionDeCubierta from "../assets/galeria/revision-de-cubierta.jpeg";
 import trabajoEnTecho from "../assets/galeria/trabajo-en-techo.jpeg";
@@ -8,53 +16,26 @@ import equipoFrenteAInstalacion from "../assets/galeria/equipo-frente-a-instalac
 import vehiculoDeServicio from "../assets/galeria/vehiculo-de-servicio.jpeg";
 export { default as heroPhoto } from "../assets/portada/cubierta-comercial.jpeg";
 
-export const gallery = [
-  {
-    image: cubiertaComercial,
-    description:
-      "Desde arriba se aprecia la distribución del equipo entre las franjas verdes y grises del techo.",
-    alt: "Vista de una cubierta comercial desde arriba",
-  },
-  {
-    image: revisionDeCubierta,
-    description:
-      "Varios técnicos recorren distintos puntos de la cubierta metálica.",
-    alt: "Equipo técnico revisando una cubierta",
-  },
-  {
-    image: trabajoEnTecho,
-    description:
-      "Un técnico se inclina sobre el borde de una lámina mientras sus compañeros trabajan al fondo.",
-    alt: "Técnicos de Sunlight trabajando sobre una cubierta",
-  },
-  {
-    image: cubiertaVistaLateral,
-    description:
-      "La vista lateral muestra a los técnicos repartidos a lo largo de las láminas.",
-    alt: "Vista lateral del equipo técnico sobre una cubierta",
-  },
-  {
-    image: tecnicosEnCubierta,
-    description:
-      "El equipo se reúne en el techo, con el paisaje y el cielo despejado de fondo.",
-    alt: "Equipo técnico en una cubierta bajo cielo despejado",
-  },
-  {
-    image: equipoYUnidad,
-    description:
-      "Los integrantes de Sunlight posan con casco y chaleco junto a la unidad de servicio.",
-    alt: "Equipo de Sunlight junto a la unidad de servicio",
-  },
-  {
-    image: equipoFrenteAInstalacion,
-    description:
-      "Una vista vertical reúne al personal, la fachada del edificio y el vehículo de trabajo.",
-    alt: "Equipo de Sunlight frente a una instalación",
-  },
-  {
-    image: vehiculoDeServicio,
-    description:
-      "La unidad blanca de Sunlight aparece junto al equipo en el acceso al inmueble.",
-    alt: "Equipo de Sunlight y vehículo de servicio",
-  },
+type Photo = { image: ImageMetadata; alt: string; home?: boolean };
+
+/** Orden de la página Galería. `home: true` las muestra también en el carrusel de inicio. */
+export const gallery: Photo[] = [
+  { image: montajeConVistaAlVolcan, alt: "Técnicos de Sunlight en un pretil con el volcán al fondo", home: true },
+  { image: estructuraEnAzotea, alt: "Equipo de Sunlight en una azotea", home: true },
+  { image: perforacionEnAzotea, alt: "Técnico de Sunlight en una azotea", home: true },
+  { image: cubiertaComercial, alt: "Cubierta comercial vista desde arriba", home: true },
+  { image: tecnicoEnPretil, alt: "Técnico de Sunlight en un pretil", home: true },
+  { image: tecnicosEnCubierta, alt: "Equipo técnico en una cubierta", home: true },
+  { image: equipoEnPretil, alt: "Técnicos de Sunlight en un pretil", home: true },
+  { image: equipoYUnidad, alt: "Equipo de Sunlight junto a la unidad de servicio", home: true },
+  { image: revisionDeCubierta, alt: "Equipo técnico en una cubierta" },
+  { image: anclajeEnPretil, alt: "Técnico de Sunlight en un pretil sobre la ciudad" },
+  { image: trabajoEnTecho, alt: "Técnicos de Sunlight en una cubierta" },
+  { image: equipoEnAzotea, alt: "Equipo de Sunlight en una azotea" },
+  { image: cubiertaVistaLateral, alt: "Vista lateral de una cubierta" },
+  { image: revisionBajoRejilla, alt: "Técnico de Sunlight junto a una unidad de climatización" },
+  { image: equipoFrenteAInstalacion, alt: "Equipo de Sunlight frente a una instalación" },
+  { image: vehiculoDeServicio, alt: "Equipo de Sunlight y vehículo de servicio" },
 ];
+
+export const homeGallery = gallery.filter((photo) => photo.home);

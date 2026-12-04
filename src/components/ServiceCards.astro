@@ -1,30 +1,75 @@
 ---
+import { Image } from "astro:assets";
 import Icon from "./Icon.astro";
 import { services } from "../data/services";
+
 interface Props { full?: boolean }
 const { full = false } = Astro.props;
-const Heading = full ? "h1" : "h2";
+
+const tones = [
+  { card: "bg-ink text-white ring-white/10", muted: "text-white/65", chip: "bg-white/10 text-solar", link: "text-solar" },
+  { card: "bg-card text-fg ring-fg/10", muted: "text-fg/65", chip: "bg-ink text-solar", link: "text-brand" },
+  { card: "bg-linear-to-br from-solar via-amber to-accent text-night ring-black/5", muted: "text-night/75", chip: "bg-night text-solar", link: "text-night" },
+];
 ---
-<section id="servicios" class="shell py-9 sm:py-12" aria-labelledby="services-title">
-  <Heading id="services-title" class="section-title">{full ? "Instalación y mantenimiento de paneles solares en América Latina" : "Servicios"}</Heading>
-  <ul class="mt-6 grid gap-4 md:grid-cols-3">
-    {services.map(({ slug, icon, title, description }) => (
-      <li class="service-card relative isolate overflow-hidden rounded-xl border border-orange-100 bg-cream/55 p-5 pb-8 after:absolute after:inset-x-0 after:bottom-0 after:-z-10 after:h-6 after:bg-linear-to-r after:from-solar after:to-orange-400 after:[clip-path:polygon(24%_100%,100%_0,100%_100%)]">
-        <div class="flex items-center gap-4">
-          <span class="grid size-14 shrink-0 place-items-center rounded-full bg-amber-100 text-brand"><Icon name={icon} class="size-7" /></span>
-          <h3 class="text-xl leading-tight font-extrabold tracking-tight">{title}</h3>
-        </div>
-        <p class="mt-4">{description}</p>
-        <a href={`/servicios/${slug}/`} aria-label={`Ver detalle de ${title.toLowerCase()}`} class="mt-4 inline-block font-bold text-brand underline underline-offset-4 after:absolute after:inset-0">Ver detalle</a>
-      </li>
-    ))}
-  </ul>
+<section id="servicios" class="relative bg-night pt-24 pb-24 text-white sm:pt-32 sm:pb-32" aria-labelledby="services-title">
+  <div class="shell">
+    <div class="flex flex-wrap items-end justify-between gap-8">
+      <div>
+        <p class="eyebrow text-white/70" data-reveal>Servicios</p>
+        {full ? (
+          <h2 id="services-title" data-split class="display-lg mt-6 max-w-[16ch]">Tres formas de aprovechar el sol</h2>
+        ) : (
+          <h2 id="services-title" data-split class="display-lg mt-6 max-w-[14ch]">Lo que hacemos, de principio a fin</h2>
+        )}
+      </div>
+      <p class="max-w-sm text-lg text-white/60" data-reveal>
+        Desde el primer diagnóstico hasta la revisión periódica de tus paneles, un mismo equipo acompaña tu proyecto.
+      </p>
+    </div>
+
+    <ol class="mt-16 grid gap-6 sm:mt-20">
+      {services.map(({ slug, icon, title, description, image, alt, paragraphs }, index) => {
+        const tone = tones[index % tones.length];
+        return (
+          <li class="service-slot sticky" style={`--i:${index}`}>
+            <article data-stack-card class:list={["group relative grid origin-top overflow-hidden rounded-4xl ring-1 md:grid-cols-2", tone.card]}>
+              <div class="flex flex-col p-6 sm:p-10 lg:p-14">
+                <div class="flex items-center justify-between">
+                  <span class:list={["grid size-14 place-items-center rounded-2xl", tone.chip]}><Icon name={icon} class="size-7" /></span>
+                  <span class:list={["font-mono text-sm tracking-[0.2em]", tone.muted]}>{String(index + 1).padStart(2, "0")} / {String(services.length).padStart(2, "0")}</span>
+                </div>
+                <h3 class="mt-6 font-display text-[clamp(2rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.03em] sm:mt-16">{title}</h3>
+                <p class:list={["mt-5 max-w-md text-lg text-pretty", tone.muted]}>{description}</p>
+                {full && <p class:list={["mt-4 max-w-md text-pretty", tone.muted]}>{paragraphs[0]}</p>}
+                <a
+                  href={`/servicios/${slug}/`}
+                  class:list={["mt-auto inline-flex min-h-11 items-center gap-3 self-start pt-8 font-semibold after:absolute after:inset-0", tone.link]}
+                  aria-label={`Ver detalle de ${title.toLowerCase()}`}
+                >
+                  <span class="link-underline">Ver detalle</span>
+                  <Icon name="arrow-right" class="size-5 transition-transform duration-500 ease-out-expo group-hover:translate-x-2" />
+                </a>
+              </div>
+              <div class="relative order-first h-52 overflow-hidden sm:h-64 md:order-0 md:h-auto md:min-h-full">
+                <Image src={image} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 45vw, 100vw" class="absolute inset-0 size-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105" />
+                <div class="absolute inset-0 bg-linear-to-t from-black/30 to-transparent"></div>
+              </div>
+            </article>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
 </section>
 
 <style>
-  .service-card:focus-within { outline: 2px solid var(--color-brand); outline-offset: 3px; }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .service-card { transition: transform 180ms ease, box-shadow 180ms ease; }
-    .service-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgb(0 0 0 / 9%); }
+  .service-slot { top: calc(5.5rem + var(--i) * 0.9rem); }
+  @media (min-width: 768px) {
+    .service-slot { top: calc(6.5rem + var(--i) * 1.25rem); }
+    .service-slot article { min-height: min(36rem, 78svh); }
   }
+  /* En pantallas muy bajas la tarjeta no cabe completa: se desactiva el apilado */
+  @media (max-height: 620px) { .service-slot { position: static; } }
+  .service-slot:focus-within article { outline: 2px solid var(--color-solar); outline-offset: 4px; }
 </style>

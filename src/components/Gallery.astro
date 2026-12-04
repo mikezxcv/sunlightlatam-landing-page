@@ -1,18 +1,119 @@
 ---
-import { Image } from "astro:assets";
-import { gallery } from "../data/gallery";
+import { Image, getImage } from "astro:assets";
+import Icon from "./Icon.astro";
+import { gallery, homeGallery } from "../data/gallery";
+
 interface Props { full?: boolean }
 const { full = false } = Astro.props;
-const Heading = full ? "h1" : "h2";
+
+const large = full
+  ? await Promise.all(gallery.map(({ image }) => getImage({ src: image, width: Math.min(image.width, 1800), format: "webp" })))
+  : [];
 ---
-<section id="galeria" class:list={["shell pb-10", full && "pt-10"]} aria-labelledby="gallery-title">
-  <Heading id="gallery-title" class="section-title">{full ? "Galería del equipo de Sunlight" : "Galería"}</Heading>
-  <ul class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-    {(full ? gallery : gallery.slice(0, 3)).map(({ image, alt }) => (
-      <li>
-        <Image src={image} alt={alt} widths={[360, 640, 880]} sizes="(min-width: 640px) 33vw, 100vw" class="aspect-[16/10] w-full rounded-lg object-cover" />
-      </li>
-    ))}
-  </ul>
-  {!full && <a class="mt-4 inline-block font-bold text-brand underline" href="/galeria/">Ver todas las fotos</a>}
-</section>
+{full ? (
+  <section id="galeria" class="bg-paper pb-24 sm:pb-32" aria-label="Fotografías">
+    <div class="shell">
+      <ul class="columns-1 gap-5 sm:columns-2 lg:columns-3 [&>li]:mb-5" data-reveal-group>
+        {gallery.map(({ image, alt }, index) => (
+          <li class="break-inside-avoid">
+            <button
+              type="button"
+              class="group relative block w-full overflow-hidden rounded-[1.5rem] text-left"
+              data-lightbox-open={index}
+              data-full={large[index].src}
+              data-alt={alt}
+              aria-label={`Ampliar foto: ${alt}`}
+            >
+              <Image src={image} alt={alt} widths={[400, 700, 1000]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" class="h-auto w-full transition-transform duration-[1.2s] ease-out-expo group-hover:scale-[1.04]" />
+              <span class="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-white/90 text-night opacity-0 transition-all duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
+                <Icon name="plus" class="size-5" />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <dialog id="lightbox" class="lightbox m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-white backdrop:bg-night/95 backdrop:backdrop-blur-md" aria-label="Visor de fotos">
+      <div class="flex h-full flex-col p-4 sm:p-8" data-lenis-prevent>
+        <div class="flex items-center justify-between gap-4">
+          <span class="font-mono text-xs tracking-[0.2em] text-white/60" data-lightbox-count></span>
+          <form method="dialog"><button class="grid size-11 place-items-center rounded-full bg-white/10 ring-1 ring-white/15 hover:bg-white/20" aria-label="Cerrar visor"><Icon name="close" class="size-5" /></button></form>
+        </div>
+        <div data-lightbox-stage class="flex min-h-0 flex-1 flex-col items-center justify-center py-4">
+          <img data-lightbox-img alt="" class="min-h-0 max-w-full flex-1 rounded-2xl object-contain" />
+        </div>
+        <div class="flex justify-center gap-3">
+          <button type="button" data-lightbox-prev class="grid size-12 place-items-center rounded-full bg-white/10 ring-1 ring-white/15 hover:bg-white/20" aria-label="Foto anterior"><Icon name="arrow-left" class="size-5" /></button>
+          <button type="button" data-lightbox-next class="grid size-12 place-items-center rounded-full bg-white/10 ring-1 ring-white/15 hover:bg-white/20" aria-label="Foto siguiente"><Icon name="arrow-right" class="size-5" /></button>
+        </div>
+      </div>
+    </dialog>
+  </section>
+) : (
+  <section id="galeria" data-horizontal class="relative overflow-hidden bg-night py-24 text-white sm:py-32 lg:flex lg:h-svh lg:flex-col lg:justify-center lg:py-0" aria-labelledby="gallery-title">
+    <div class="shell flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="eyebrow text-white/70" data-reveal>Galería</p>
+        <h2 id="gallery-title" data-split class="display-lg mt-6 max-w-[14ch]">En campo, bajo el sol</h2>
+      </div>
+      <a href="/galeria/" class="ghost ghost-dark" data-magnetic>Ver todas las fotos <Icon name="arrow" class="size-4" /></a>
+    </div>
+
+    <div class="mt-12 overflow-x-auto overscroll-x-contain [scrollbar-width:none] lg:mt-14 lg:overflow-visible" tabindex="0" role="region" aria-label="Fotos del equipo en campo">
+      <ul data-horizontal-track class="flex w-max snap-x snap-mandatory gap-4 px-5 sm:gap-6 sm:px-8 lg:snap-none lg:px-14">
+        {homeGallery.map(({ image, alt }, index) => (
+          <li data-horizontal-item class:list={["group relative shrink-0 snap-start overflow-hidden rounded-[1.75rem]", index % 2 ? "w-[72vw] sm:w-[22rem] lg:mt-16 lg:w-[26rem]" : "w-[82vw] sm:w-[30rem] lg:w-[36rem]"]}>
+            <div class:list={["relative overflow-hidden", index % 2 ? "aspect-[4/5]" : "aspect-[4/3]"]}>
+              <Image src={image} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 36rem, 82vw" class="absolute inset-0 size-full scale-[1.18] object-cover transition-[filter] duration-700 group-hover:brightness-110" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <p class="shell mt-6 flex items-center gap-3 font-mono text-[0.65rem] tracking-[0.25em] text-white/50 uppercase lg:hidden" aria-hidden="true">
+      Desliza <span class="swipe-hint inline-block">→</span>
+    </p>
+    <div class="shell mt-10 hidden lg:block" aria-hidden="true">
+      <div class="h-px w-full bg-white/10"><div class="h-px origin-left bg-linear-to-r from-solar to-accent" style="transform: scaleX(var(--progress, 0))"></div></div>
+    </div>
+  </section>
+)}
+
+<script>
+    const dialog = document.querySelector<HTMLDialogElement>("#lightbox");
+    const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-lightbox-open]"));
+    if (dialog && triggers.length) {
+      const img = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]")!;
+      const count = dialog.querySelector<HTMLElement>("[data-lightbox-count]")!;
+      let current = 0;
+      let opener: HTMLButtonElement | null = null;
+
+      const show = (index: number) => {
+        current = (index + triggers.length) % triggers.length;
+        const t = triggers[current];
+        img.src = t.dataset.full ?? "";
+        img.alt = t.dataset.alt ?? "";
+        count.textContent = `${String(current + 1).padStart(2, "0")} / ${String(triggers.length).padStart(2, "0")}`;
+        img.animate([{ opacity: 0, transform: "scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(.16,1,.3,1)" });
+      };
+
+      triggers.forEach((t, i) => t.addEventListener("click", () => { opener = t; show(i); dialog.showModal(); }));
+      dialog.querySelector("[data-lightbox-prev]")?.addEventListener("click", () => show(current - 1));
+      dialog.querySelector("[data-lightbox-next]")?.addEventListener("click", () => show(current + 1));
+      dialog.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") show(current - 1);
+        if (e.key === "ArrowRight") show(current + 1);
+      });
+      dialog.addEventListener("click", (e) => { if (e.target === dialog || (e.target as HTMLElement).hasAttribute("data-lightbox-stage")) dialog.close(); });
+      dialog.addEventListener("close", () => opener?.focus());
+    }
+  </script>
+
+<style>
+  .swipe-hint { animation: swipe 1.6s var(--ease-out-expo) infinite; }
+  @keyframes swipe { 0% { transform: translateX(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateX(14px); opacity: 0; } }
+  .lightbox[open] { animation: lb-in 500ms var(--ease-out-expo); }
+  @keyframes lb-in { from { opacity: 0; } }
+</style>

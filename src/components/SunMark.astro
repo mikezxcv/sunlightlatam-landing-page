@@ -1,0 +1,40 @@
+---
+/**
+ * Símbolo de Sunlight en SVG (casa formada por rayos alrededor del sol) para
+ * poder animar cada rayo por separado. Las proporciones siguen el logotipo.
+ */
+interface Props { class?: string; id?: string }
+const { class: className = "w-full", id = "sunmark" } = Astro.props;
+
+const cx = 250, cy = 262, far = 760;
+const edges = [-124, -95, -66, -31, 0, 31, 66, 95, 124];
+const point = (deg: number, r: number) => {
+  const rad = (deg * Math.PI) / 180;
+  return `${(cx + Math.sin(rad) * r).toFixed(1)},${(cy - Math.cos(rad) * r).toFixed(1)}`;
+};
+const rays = edges.slice(0, -1).map((a, i) => `${cx},${cy} ${point(a, far)} ${point(edges[i + 1], far)}`);
+---
+<svg class={className} viewBox="0 0 500 400" role="img" aria-label="Símbolo solar de Sunlight" data-sunmark data-origin={`${cx} ${cy}`}>
+  <defs>
+    <clipPath id={`${id}-house`}><polygon points="250,0 500,140 500,392 0,392 0,140" /></clipPath>
+    <radialGradient id={`${id}-ray`} cx={cx} cy={cy} r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0.3" stop-color="#fbb03b" />
+      <stop offset="1" stop-color="#f15a24" />
+    </radialGradient>
+    <radialGradient id={`${id}-sun`} cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffe066" />
+      <stop offset="1" stop-color="#f9c80e" />
+    </radialGradient>
+    <mask id={`${id}-gaps`} maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="400">
+      <rect width="500" height="400" fill="#fff" />
+      {edges.slice(1, -1).map((a) => (
+        <line x1={cx} y1={cy} x2={point(a, far).split(",")[0]} y2={point(a, far).split(",")[1]} stroke="#000" stroke-width="16" />
+      ))}
+      <circle cx={cx} cy={cy} r="114" fill="#000" />
+    </mask>
+  </defs>
+  <g clip-path={`url(#${id}-house)`} mask={`url(#${id}-gaps)`} fill={`url(#${id}-ray)`}>
+    {rays.map((points) => <polygon data-ray points={points} />)}
+  </g>
+  <circle data-sun cx={cx} cy={cy} r="92" fill={`url(#${id}-sun)`} />
+</svg>

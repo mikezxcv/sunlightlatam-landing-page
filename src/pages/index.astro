@@ -1,16 +1,24 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Team from "../components/Team.astro";
 import Hero from "../components/Hero.astro";
+import Marquee from "../components/Marquee.astro";
+import Intro from "../components/Intro.astro";
 import ServiceCards from "../components/ServiceCards.astro";
+import Process from "../components/Process.astro";
+import Team from "../components/Team.astro";
 import Gallery from "../components/Gallery.astro";
 import BlogPreview from "../components/BlogPreview.astro";
+import Faq from "../components/Faq.astro";
 import { business } from "../data/business";
 ---
 <BaseLayout title={`${business.name} | Paneles solares en ${business.area}`} description={business.description}>
   <Hero />
-  <Team />
+  <Marquee items={["Instalación residencial", "Instalación comercial", "Mantenimiento de paneles", `Energía solar en ${business.area}`]} />
+  <Intro />
   <ServiceCards />
+  <Process />
+  <Team />
   <Gallery />
   <BlogPreview />
+  <Faq />
 </BaseLayout>

@@ -1,0 +1,40 @@
+---
+import Icon from "./Icon.astro";
+import SunMark from "./SunMark.astro";
+
+const pillars = [
+  { icon: "ruler", title: "Diseño a la medida", text: "Partimos de tu consumo mensual, los horarios de uso y la superficie disponible en tu techo." },
+  { icon: "shield", title: "Trabajo seguro en altura", text: "Nuestros técnicos trabajan con casco, arnés y equipo de protección en cada cubierta." },
+  { icon: "tools", title: "Mantenimiento continuo", text: "Limpieza y revisión periódica para cuidar el rendimiento de tu sistema." },
+] as const;
+---
+<section id="nosotros" class="relative overflow-hidden bg-paper py-24 sm:py-32" aria-labelledby="intro-title">
+  <div class="pointer-events-none absolute -top-40 -right-40 size-[38rem] rounded-full bg-[radial-gradient(circle,rgb(255_202_8/0.22),transparent_65%)]" aria-hidden="true"></div>
+  <div class="shell relative grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+    <div class="lg:sticky lg:top-32 lg:self-start">
+      <p class="eyebrow text-brand" data-reveal>Nosotros · Sunlight</p>
+      <div class="mt-10 w-40 sm:w-56 lg:w-72" aria-hidden="true">
+        <SunMark id="intro-mark" />
+      </div>
+    </div>
+
+    <div>
+      <h2 id="intro-title" class="sr-only">Quiénes somos</h2>
+      <p data-scrub-words class="display-md text-fg">
+        En Sunlight diseñamos cada sistema solar a partir de cómo consumes energía, del espacio en tu techo y del ritmo de tu operación. Después lo instalamos y lo cuidamos para que siga rindiendo.
+      </p>
+
+      <ul class="mt-16 grid gap-px overflow-hidden rounded-3xl bg-fg/10 ring-1 ring-fg/10 sm:grid-cols-3" data-reveal-group>
+        {pillars.map(({ icon, title, text }) => (
+          <li class="group bg-paper p-6 transition-colors duration-500 hover:bg-card sm:p-7">
+            <span class="grid size-12 place-items-center rounded-2xl bg-linear-to-br from-solar to-accent text-night transition-transform duration-700 ease-out-expo group-hover:-rotate-12 group-hover:scale-110">
+              <Icon name={icon} class="size-6" />
+            </span>
+            <h3 class="mt-8 text-xl font-semibold tracking-tight">{title}</h3>
+            <p class="mt-2 text-fg/70 text-pretty">{text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

@@ -1,17 +1,41 @@
 ---
 import ContactForm from "../components/ContactForm.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
 import { business } from "../data/business";
 ---
 <BaseLayout title={`Contacto | ${business.name}`} description="Contacta con Sunlight para consultar sobre instalación y mantenimiento de paneles solares.">
-  <section class="shell py-12">
-    <h1 class="section-title">Contacta con {business.name}</h1>
-    <p class="mt-6 max-w-xl">Para solicitar una cotización, indica tu ciudad y país, si se trata de una vivienda o negocio y si necesitas instalación o mantenimiento.</p>
-    <div class="mt-5 flex flex-wrap items-center gap-4">
-      {business.phoneHref && <a class="action" href={business.phoneHref}>Llamar al {business.phone}</a>}
-      {business.email && <a class="font-bold underline" href={`mailto:${business.email}`}>{business.email}</a>}
-      {!business.phoneHref && !business.email && <p>Publicaremos aquí el teléfono y el correo de atención.</p>}
+  <PageHero
+    eyebrow="Contacto"
+    title={`Contacta con ${business.name}`}
+    lead="Para solicitar una cotización, indica tu ciudad y país, si se trata de una vivienda o negocio y si necesitas instalación o mantenimiento."
+  />
+  <section class="bg-paper pb-24 sm:pb-32" aria-label="Formulario y datos de contacto">
+    <div class="shell grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <div class="-mt-10 grid content-start gap-4 sm:-mt-16" data-reveal-group>
+        {business.phoneHref && (
+          <a href={business.phoneHref} class="group flex items-center gap-5 rounded-[1.75rem] bg-night p-6 text-white ring-1 ring-white/10 transition-colors hover:bg-fg sm:p-8">
+            <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-solar to-accent text-night"><Icon name="phone" class="size-6" /></span>
+            <span><span class="block font-mono text-xs tracking-[0.2em] text-white/50 uppercase">Llámanos</span><span class="mt-1 block font-display text-2xl font-semibold tracking-tight">{business.phoneDisplay}</span></span>
+            <Icon name="arrow" class="ms-auto size-5 text-solar transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1" />
+          </a>
+        )}
+        {business.email && (
+          <a href={`mailto:${business.email}`} class="group flex items-center gap-5 rounded-[1.75rem] bg-card p-6 ring-1 ring-fg/10 transition-shadow hover:shadow-lg sm:p-8">
+            <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-ink text-solar"><Icon name="mail" class="size-6" /></span>
+            <span class="min-w-0"><span class="block font-mono text-xs tracking-[0.2em] text-fg/50 uppercase">Escríbenos</span><span class="mt-1 block font-display text-lg font-semibold tracking-tight break-all sm:text-xl">{business.email}</span></span>
+          </a>
+        )}
+        <div class="flex items-center gap-5 rounded-[1.75rem] bg-cream p-6 ring-1 ring-fg/5 sm:p-8">
+          <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-card text-brand"><Icon name="pin" class="size-6" /></span>
+          <span><span class="block font-mono text-xs tracking-[0.2em] text-fg/50 uppercase">Cobertura</span><span class="mt-1 block font-display text-xl font-semibold tracking-tight">{business.area}</span></span>
+        </div>
+        {!business.phoneHref && !business.email && <p>Publicaremos aquí el teléfono y el correo de atención.</p>}
+      </div>
+      <div class="lg:-mt-16" data-reveal>
+        <ContactForm />
+      </div>
     </div>
-    <ContactForm />
   </section>
 </BaseLayout>

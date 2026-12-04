@@ -1,25 +1,41 @@
 ﻿---
 import { Image } from "astro:assets";
 import teamPhoto from "../assets/portada/equipo-sunlight.jpeg";
+import Icon from "./Icon.astro";
 ---
-
-<section aria-labelledby="team-title" class="bg-cream">
-  <div class="shell grid items-center gap-6 py-9 md:grid-cols-[1fr_1.5fr] md:gap-10 md:py-12">
-    <div>
-      <h2 id="team-title" class="section-title">
-        Nuestro equipo
-      </h2>
-      <p class="mt-4 max-w-md text-lg">
-        Conoce al equipo de Sunlight: profesionales certificados listos para
-        impulsar tus proyectos.
-      </p>
+<section id="equipo" aria-labelledby="team-title" class="relative bg-paper py-24 sm:py-32">
+  <div class="shell">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+      <div>
+        <p class="eyebrow text-brand" data-reveal>Nuestro equipo</p>
+        <h2 id="team-title" data-split class="display-lg mt-6 max-w-[15ch]">Personas reales, en cada techo</h2>
+      </div>
+      <div data-reveal>
+        <p class="max-w-md text-lg text-fg/70 text-pretty">
+          Conoce al equipo de Sunlight: profesionales certificados listos para impulsar tus proyectos.
+        </p>
+        <a href="/galeria/" class="mt-6 inline-flex min-h-11 items-center gap-3 font-semibold text-brand">
+          <span class="link-underline">Ver al equipo en campo</span>
+          <Icon name="arrow-right" class="size-5" />
+        </a>
+      </div>
     </div>
-    <Image
-      src={teamPhoto}
-      alt="Equipo técnico de Sunlight junto a su vehículo de servicio"
-      widths={[480, 800, 1200]}
-      sizes="(min-width: 768px) 55vw, 100vw"
-      class="h-auto w-full rounded-xl"
-    />
+
+    <figure class="relative mt-14 sm:mt-20">
+      <div data-clip class="relative aspect-[4/5] overflow-hidden rounded-4xl sm:aspect-16/10 lg:aspect-[21/10]">
+        <Image
+          src={teamPhoto}
+          alt="Equipo técnico de Sunlight con casco, arnés y chaleco junto a su vehículo de servicio"
+          widths={[640, 1024, 1600, 2400]}
+          sizes="(min-width: 1440px) 1360px, 100vw"
+          class="absolute inset-0 size-full object-cover object-[50%_40%]"
+        />
+        <div class="absolute inset-0 bg-linear-to-t from-night/70 via-transparent to-transparent"></div>
+      </div>
+      <figcaption class="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-6 text-white sm:p-10">
+        <span class="font-display text-2xl font-semibold tracking-tight sm:text-4xl">Seguridad primero.</span>
+        <span class="font-mono text-[0.7rem] tracking-[0.2em] text-white/70 uppercase">Casco · Arnés · Equipo de protección</span>
+      </figcaption>
+    </figure>
   </div>
 </section>

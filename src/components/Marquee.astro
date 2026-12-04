@@ -1,0 +1,31 @@
+---
+interface Props { items: string[]; tone?: "solar" | "night"; duration?: number; reverse?: boolean }
+const { items, tone = "solar", duration = 38, reverse = false } = Astro.props;
+---
+<div
+  class:list={[
+    "marquee relative overflow-hidden py-5 sm:py-6",
+    tone === "solar" ? "bg-linear-to-r from-solar via-amber to-accent text-night" : "bg-night text-white",
+  ]}
+  style={`--marquee-duration:${duration}s`}
+>
+  <p class="sr-only">{items.join(", ")}</p>
+  <div data-velocity aria-hidden="true">
+    <div class:list={["flex w-max animate-marquee", reverse && "[animation-direction:reverse]"]}>
+      {[0, 1].map(() => (
+        <ul class="flex shrink-0 items-center">
+          {[...items, ...items].map((item) => (
+            <li class="flex items-center gap-8 pe-8 font-display text-[clamp(1.75rem,4vw,3.5rem)] leading-none font-semibold tracking-tight whitespace-nowrap">
+              {item}
+              <svg class="size-[0.7em] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.6 8.4L23 12l-8.4 2.6L12 24l-2.6-9.4L1 12l8.4-3.6z" /></svg>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .marquee:hover .animate-marquee { animation-play-state: paused; }
+</style>

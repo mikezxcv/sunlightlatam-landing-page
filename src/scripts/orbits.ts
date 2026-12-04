@@ -1,0 +1,113 @@
+/**
+ * Campo de órbitas del hero: anillos en perspectiva alrededor del sol con
+ * partículas que giran a ritmo kepleriano (las órbitas lejanas son más lentas)
+ * y un cielo de estrellas que titilan. Se detiene fuera de pantalla y con
+ * "reducir movimiento" se dibuja un único fotograma estático.
+ */
+type Orbit = { a: number; tilt: number; phase: number; speed: number; size: number; warm: boolean; alpha: number };
+type Star = { x: number; y: number; r: number; phase: number; speed: number };
+
+export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let width = 0, height = 0, dpr = 1, raf = 0, running = false;
+  let orbits: Orbit[] = [];
+  let stars: Star[] = [];
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+
+  // Generador pseudoaleatorio con semilla: mismo cielo en cada visita.
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+  function build() {
+    seed = 7;
+    const max = Math.hypot(width, height) * 0.62;
+    const count = width < 640 ? 46 : 84;
+    orbits = Array.from({ length: count }, (_, i) => {
+      const t = i / count;
+      const a = 70 + Math.pow(t, 1.25) * max;
+      return {
+        a, tilt: 0.16 + rand() * 0.1, phase: rand() * Math.PI * 2,
+        speed: 0.9 * Math.pow(140 / a, 1.5), size: 0.6 + rand() * 1.6,
+        warm: rand() > 0.35, alpha: (0.05 + (1 - t) * 0.12) * (width < 640 ? 1.7 : 1),
+      };
+    });
+    stars = Array.from({ length: width < 640 ? 70 : 160 }, () => ({
+      x: rand() * width, y: rand() * height * 0.8, r: rand() * 1.1 + 0.2, phase: rand() * 6.28, speed: 0.4 + rand() * 1.4,
+    }));
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  function draw(time: number) {
+    const t = time / 1000;
+    const c = ctx!;
+    c.clearRect(0, 0, width, height);
+
+    for (const s of stars) {
+      const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      c.globalAlpha = tw * 0.8;
+      c.fillStyle = "#fff";
+      c.beginPath();
+      c.arc(s.x + pointer.x * 6, s.y + pointer.y * 4, s.r, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    const canvasBox = canvas.getBoundingClientRect();
+    const sunBox = anchor.getBoundingClientRect();
+    const cx = sunBox.left + sunBox.width / 2 - canvasBox.left + pointer.x * 14;
+    const cy = sunBox.top + sunBox.height / 2 - canvasBox.top + pointer.y * 8;
+
+    c.lineWidth = 1;
+    for (const o of orbits) {
+      const ry = o.a * o.tilt;
+      c.globalAlpha = o.alpha;
+      c.strokeStyle = o.warm ? "#ffb347" : "#c9d3ea";
+      c.beginPath();
+      c.ellipse(cx, cy, o.a, ry, 0, Math.PI, Math.PI * 2);
+      c.stroke();
+
+      const angle = o.phase + t * o.speed * 0.35;
+      const x = cx + Math.cos(angle) * o.a;
+      const y = cy + Math.sin(angle) * ry;
+      if (y > cy + 2) continue; // la cara oculta queda detrás del horizonte
+      c.globalAlpha = Math.min(1, o.alpha * 6);
+      c.fillStyle = o.warm ? "#ffca08" : "#ffffff";
+      c.beginPath();
+      c.arc(x, y, o.size, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+
+  function loop(time: number) {
+    pointer.x += (pointer.tx - pointer.x) * 0.04;
+    pointer.y += (pointer.ty - pointer.y) * 0.04;
+    draw(time);
+    if (running) raf = requestAnimationFrame(loop);
+  }
+
+  const play = () => { if (!running && !reduceMotion) { running = true; raf = requestAnimationFrame(loop); } };
+  const pause = () => { running = false; cancelAnimationFrame(raf); };
+
+  resize();
+  draw(performance.now());
+  new ResizeObserver(() => { resize(); draw(performance.now()); }).observe(canvas);
+  new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : pause())).observe(canvas);
+  document.addEventListener("visibilitychange", () => (document.hidden ? pause() : play()));
+  if (matchMedia("(pointer: fine)").matches) {
+    window.addEventListener("pointermove", (e) => {
+      pointer.tx = e.clientX / window.innerWidth - 0.5;
+      pointer.ty = e.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+  }
+}

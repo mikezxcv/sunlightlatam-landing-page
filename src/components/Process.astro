@@ -1,0 +1,59 @@
+---
+const steps = [
+  { title: "Conversamos", text: "Nos cuentas dónde está el inmueble, si es vivienda o negocio y tu consumo mensual, si lo tienes a mano." },
+  { title: "Evaluamos", text: "Revisamos el espacio disponible en el techo, la orientación y las sombras de árboles o edificios cercanos." },
+  { title: "Instalamos", text: "Planificamos la instalación alrededor de tu rutina u operación y la ejecutamos con equipo de seguridad." },
+  { title: "Cuidamos", text: "Limpieza y revisión cuando el polvo, las hojas o las sombras empiezan a afectar la producción." },
+];
+---
+<section id="proceso" data-arc-section class="relative overflow-hidden bg-cream py-24 sm:py-32" aria-labelledby="process-title">
+  <div class="shell">
+    <div class="grid gap-6 lg:grid-cols-2 lg:items-end">
+      <div>
+        <p class="eyebrow text-brand" data-reveal>Cómo trabajamos</p>
+        <h2 id="process-title" data-split class="display-lg mt-6 max-w-[14ch]">Del primer rayo a cada revisión</h2>
+      </div>
+      <p class="max-w-md text-lg text-fg/65 lg:justify-self-end" data-reveal>
+        Un proceso claro, en cuatro etapas, para que sepas qué pasa con tu proyecto en cada momento.
+      </p>
+    </div>
+
+    <div class="relative mt-16 sm:mt-20">
+      <svg class="arc hidden w-full md:block" viewBox="0 0 1200 260" fill="none" aria-hidden="true" data-arc>
+        <path d="M30 240 C 300 -40, 900 -40, 1170 240" class="text-fg/15" stroke="currentColor" stroke-width="2" stroke-dasharray="4 10" />
+        <path data-arc-path d="M30 240 C 300 -40, 900 -40, 1170 240" stroke="url(#arc-grad)" stroke-width="3" stroke-linecap="round" />
+        <defs>
+          <linearGradient id="arc-grad" x1="0" x2="1200" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#ffca08" /><stop offset="0.5" stop-color="#f7941d" /><stop offset="1" stop-color="#f15a24" />
+          </linearGradient>
+          <radialGradient id="arc-sun"><stop stop-color="#fff4d6" /><stop offset="0.35" stop-color="#ffca08" /><stop offset="1" stop-color="#ffca08" stop-opacity="0" /></radialGradient>
+        </defs>
+        <circle data-arc-dot cx="30" cy="240" r="34" fill="url(#arc-sun)" />
+        <circle data-arc-core cx="30" cy="240" r="9" fill="#ffca08" />
+      </svg>
+
+      <!-- Línea de progreso vertical (móvil) -->
+      <div class="absolute top-3 bottom-3 left-[7px] w-0.5 rounded-full bg-fg/10 md:hidden" aria-hidden="true">
+        <div class="arc-line size-full origin-top rounded-full bg-linear-to-b from-solar via-amber to-ember"></div>
+      </div>
+      <ol class="grid gap-12 ps-10 md:-mt-10 md:grid-cols-4 md:gap-8 md:ps-0" data-reveal-group>
+        {steps.map(({ title, text }, index) => (
+          <li data-arc-step class="step relative">
+            <span class="step-dot absolute top-4 -left-10 grid size-4 place-items-center rounded-full bg-cream ring-2 ring-fg/20 transition-all duration-500 md:hidden" aria-hidden="true"></span>
+            <span class="step-num font-display text-6xl leading-none font-semibold tracking-tight text-fg/15 transition-colors duration-700 lg:text-7xl">0{index + 1}</span>
+            <h3 class="mt-4 text-2xl font-semibold tracking-tight">{title}</h3>
+            <p class="mt-3 text-fg/70 text-pretty">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .step[data-active] .step-num { color: var(--color-accent); }
+  .step[data-active] .step-dot { background: var(--color-solar); box-shadow: 0 0 0 2px var(--color-solar), 0 0 18px 4px rgb(255 202 8 / 0.55); }
+  .arc-line { transform: scaleY(var(--arc, 1)); }
+  :global(html.motion-ready) .arc-line { transform: scaleY(var(--arc, 0)); }
+  @media (prefers-reduced-motion: reduce) { .step .step-num { color: var(--color-accent); } }
+</style>

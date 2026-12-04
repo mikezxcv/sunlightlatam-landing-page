@@ -18,11 +18,22 @@ El resultado de producción se genera en `dist/`.
 ## Configuración y contenido
 
 - Edita `src/data/business.json` para actualizar el nombre, correo, teléfono internacional, cobertura, idioma y descripción.
-- `src/assets/` agrupa los archivos por uso en `marca/`, `portada/` y `galeria/`. El orden y los textos alternativos de la galería se editan en `src/data/gallery.ts`.
+- `src/assets/` agrupa los archivos por uso en `marca/`, `portada/` y `galeria/`. El orden y los textos alternativos de la galería se editan en `src/data/gallery.ts`; las fotos marcadas con `home: true` aparecen también en el carrusel de inicio.
 - `src/data/` centraliza los datos del negocio, la navegación, los servicios y la galería. `src/styles/global.css` define los colores y estilos compartidos.
 - `src/components/` contiene las secciones reutilizables y `src/layouts/BaseLayout.astro` reúne la estructura común.
 - `blog/` contiene los artículos en Markdown. Astro valida sus campos mediante `src/content.config.ts` y genera las páginas estáticas de cada artículo.
 
+## Diseño y animaciones
+
+- Tipografías: Bricolage Grotesque (titulares), Inter (texto) e IBM Plex Mono (etiquetas), servidas localmente con Fontsource.
+- `src/scripts/motion.ts` usa GSAP + ScrollTrigger y Lenis (scroll suave). Las animaciones se activan con atributos:
+  `data-split` (titular por palabras), `data-reveal` / `data-reveal-group` (aparición), `data-scrub-words` (texto que se enciende),
+  `data-clip` (imagen que se abre), `data-parallax`, `data-stack-card` (servicios apilados), `data-horizontal` (galería anclada),
+  `data-arc-section` (arco del proceso), `data-sunmark` (logotipo animado) y `data-magnetic` (botones magnéticos).
+- `src/scripts/orbits.ts` dibuja las órbitas y estrellas del hero en un canvas.
+- Las transiciones entre páginas usan View Transitions de CSS (`@view-transition`).
+- Con "reducir movimiento" activado o sin JavaScript, todo el contenido se muestra sin animaciones.
+- Tema claro y oscuro: sigue el modo del sistema y el botón de la cabecera guarda la elección en `localStorage`. Los colores de superficie (`paper`, `cream`, `card`, `fg`, `brand`) se redefinen para el tema oscuro en `src/styles/global.css`.
 
 ## SEO y dominio público
 

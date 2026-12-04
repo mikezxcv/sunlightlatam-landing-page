@@ -1,25 +1,159 @@
 @import "tailwindcss";
 
 @theme {
+  --color-night: #05070f;
   --color-ink: #101b30;
   --color-solar: #ffca08;
-  --color-brand: #b64900;
+  --color-amber: #f7941d;
   --color-accent: #f47413;
+  --color-ember: #f15a24;
+  /* Colores que cambian con el tema (ver :root[data-theme] más abajo) */
+  --color-brand: #b64900;
   --color-cream: #fcf4e9;
-  --color-footer: #929292;
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-paper: #fffaf3;
+  --color-card: #ffffff;
+  --color-fg: #101b30;
+  --color-mist: #9aa3b5;
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+}
+
+@view-transition { navigation: auto; }
+
+/* Tema oscuro: se aplica con el modo del sistema o con el botón de la cabecera */
+:root { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-brand: #ffad5c;
+  --color-cream: #0c111c;
+  --color-paper: #080b14;
+  --color-card: #111827;
+  --color-fg: #f3eee6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-brand: #ffad5c;
+    --color-cream: #0c111c;
+    --color-paper: #080b14;
+    --color-card: #111827;
+    --color-fg: #f3eee6;
+  }
+}
+:root[data-theme="dark"] .theme-light-only, :root[data-theme="light"] .theme-dark-only { display: none; }
+:root:not([data-theme]) .theme-dark-only { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-dark-only { display: revert; }
+  :root:not([data-theme]) .theme-light-only { display: none; }
 }
 
 @layer base {
-  html { scroll-padding-top: 1rem; }
-  body { @apply bg-white text-ink antialiased; }
-  :focus-visible { @apply outline-2 outline-offset-4 outline-brand; }
+  html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: clip; }
+  body { @apply bg-paper font-sans text-fg antialiased; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); font-optical-sizing: auto; }
+  ::selection { background: var(--color-solar); color: var(--color-night); }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-accent; }
   summary { @apply cursor-pointer; }
 }
 
 @layer components {
-  .shell { @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12; }
-  .action { @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-solar px-5 py-3 text-center font-bold text-ink transition-colors hover:bg-amber-300; }
-  .section-title { @apply text-3xl font-extrabold tracking-tight sm:text-4xl; }
-  .section-title::after { @apply mt-2 block h-1 w-16 rounded-full bg-accent content-['']; }
+  .shell { @apply mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-14; }
+
+  /* Etiqueta mono tipo HUD */
+  .eyebrow { @apply inline-flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.18em] uppercase; }
+  .eyebrow::before { content: ""; @apply size-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_12px_2px_var(--color-accent)]; }
+
+  .display-xl { @apply font-display text-[clamp(2.75rem,8.2vw,8.25rem)] leading-[0.92] font-bold tracking-[-0.045em]; }
+  .display-lg { @apply font-display text-[clamp(2.25rem,5.6vw,5.25rem)] leading-[0.98] font-bold tracking-[-0.04em]; }
+  .display-md { @apply font-display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.04] font-semibold tracking-[-0.03em]; }
+
+  .action {
+    @apply relative isolate inline-flex min-h-12 items-center justify-center gap-3 overflow-hidden rounded-full py-2 ps-6 pe-2 text-center font-semibold text-night;
+    background: linear-gradient(120deg, var(--color-solar), var(--color-amber) 55%, var(--color-accent));
+    box-shadow: 0 10px 30px -10px rgb(244 116 19 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.45);
+    transition: box-shadow 400ms var(--ease-out-expo);
+  }
+  .action::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.6) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0s;
+  }
+  .action:hover::after { transform: translateX(120%); transition: transform 900ms var(--ease-out-expo); }
+  .action:hover { box-shadow: 0 16px 40px -10px rgb(244 116 19 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.5); }
+  .action-arrow { @apply grid size-8 shrink-0 place-items-center rounded-full bg-night text-solar transition-transform duration-500 ease-out-expo; }
+  .action:hover .action-arrow, .ghost:hover .action-arrow { transform: rotate(-45deg); }
+
+  .ghost { @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-full border px-6 py-3 font-semibold transition-colors duration-300; }
+  .ghost-dark { @apply border-white/20 text-white hover:border-white/60 hover:bg-white/5; }
+  .ghost-light { @apply border-fg/15 text-fg hover:border-fg/50 hover:bg-fg/5; }
+
+  .link-underline { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 500ms var(--ease-out-expo); }
+  .link-underline:hover, .link-underline:focus-visible { background-size: 100% 1.5px; }
+
+  .grain::after {
+    content: ""; pointer-events: none; position: absolute; inset: 0; z-index: 1; opacity: 0.08; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .prose-sun { @apply space-y-5 text-lg leading-relaxed text-fg/80; }
+  .prose-sun h2 { @apply !mt-12 font-display text-3xl font-semibold tracking-tight text-fg; }
+  .prose-sun a { @apply font-semibold text-brand underline underline-offset-4; }
+
+  .field { @apply grid gap-2 text-sm font-semibold text-fg; }
+  .field input:not([type="checkbox"]), .field textarea {
+    @apply w-full rounded-2xl border border-fg/15 bg-card px-4 py-3.5 text-base font-normal text-fg transition-[border-color,box-shadow] duration-300 placeholder:text-fg/40;
+  }
+  .field input:not([type="checkbox"]):focus, .field textarea:focus { @apply border-accent outline-none; box-shadow: 0 0 0 4px rgb(244 116 19 / 0.18); }
 }
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+  .mask-fade-x { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+}
+
+/* Palabras divididas para animaciones de titulares */
+.split-word { display: inline-block; overflow: clip; overflow-clip-margin: 0.15em; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.split-inner { display: inline-block; will-change: transform; }
+
+/* Estados iniciales solo con JS y movimiento permitido: sin JS todo el contenido es visible */
+html.motion [data-reveal],
+html.motion [data-reveal-group] > * { opacity: 0; }
+html.motion [data-split] { visibility: hidden; }
+html.motion.motion-ready [data-split] { visibility: visible; }
+
+/* Transiciones entre páginas (View Transitions entre documentos) */
+::view-transition-old(root) { animation: 380ms var(--ease-out-expo) both vt-out; }
+::view-transition-new(root) { animation: 640ms var(--ease-out-expo) both vt-in; }
+::view-transition-group(site-header) { animation-duration: 0s; }
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-switching::view-transition-old(root) { z-index: 0; }
+html.theme-switching::view-transition-new(root) { z-index: 1; }
+html.theme-switching::view-transition-group(*) { animation-duration: 0s; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-2vh) scale(0.985); filter: blur(6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(4vh); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Texto con degradado solar (se aplica también a cada palabra dividida) */
+.text-sun, .text-sun .split-inner {
+  background-image: linear-gradient(100deg, var(--color-solar), var(--color-amber) 50%, var(--color-ember));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.text-sun:has(.split-inner) { background: none; }

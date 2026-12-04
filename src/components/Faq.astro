@@ -1,0 +1,49 @@
+---
+import Icon from "./Icon.astro";
+
+const faqs = [
+  {
+    q: "¿Qué información necesito para pedir una cotización?",
+    a: "Indica la ubicación del inmueble, si se trata de una vivienda o un negocio y si necesitas instalación o mantenimiento. Si tienes a mano tu consumo mensual de electricidad, compártelo: nos ayuda a orientar el diseño.",
+  },
+  {
+    q: "¿Atienden tanto hogares como negocios?",
+    a: "Sí. Diseñamos instalaciones residenciales a partir del consumo y el espacio de la vivienda, e instalaciones comerciales a partir de los horarios de operación, la demanda eléctrica y la superficie disponible.",
+  },
+  {
+    q: "¿Cada cuánto debo limpiar mis paneles?",
+    a: "Depende del entorno: el polvo, las hojas y los residuos se acumulan de forma distinta según la ubicación, la época del año y la inclinación de los paneles. Si ves suciedad o la producción baja con días de sol similares, conviene una revisión.",
+  },
+  {
+    q: "Mi sistema está produciendo menos. ¿Qué hago?",
+    a: "Anota desde cuándo ocurre y si el inversor muestra algún aviso. El historial de generación y la fecha del último mantenimiento ayudan a orientar la revisión técnica, que puede incluir limpieza y la búsqueda de otras causas.",
+  },
+];
+---
+<section id="preguntas" class="bg-paper pb-24 sm:pb-32" aria-labelledby="faq-title">
+  <div class="shell grid gap-12 border-t border-fg/10 pt-24 sm:pt-32 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+    <div>
+      <p class="eyebrow text-brand" data-reveal>Preguntas frecuentes</p>
+      <h2 id="faq-title" data-split class="display-md mt-6 max-w-[14ch]">Lo que suelen preguntarnos</h2>
+    </div>
+    <div class="divide-y divide-fg/10 border-y border-fg/10" data-reveal-group>
+      {faqs.map(({ q, a }) => (
+        <details class="faq group">
+          <summary class="flex min-h-16 list-none items-center justify-between gap-6 py-6 text-left font-display text-xl font-medium tracking-tight sm:text-2xl [&::-webkit-details-marker]:hidden">
+            {q}
+            <span class="grid size-10 shrink-0 place-items-center rounded-full ring-1 ring-fg/15 transition-all duration-500 ease-out-expo group-open:rotate-45 group-open:bg-solar group-open:ring-solar">
+              <Icon name="plus" class="size-5" />
+            </span>
+          </summary>
+          <p class="max-w-2xl pb-7 text-lg text-fg/70 text-pretty">{a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { interpolate-size: allow-keywords; }
+  .faq::details-content { block-size: 0; overflow-y: clip; transition: block-size 600ms var(--ease-out-expo), content-visibility 600ms allow-discrete; }
+  .faq[open]::details-content { block-size: auto; }
+</style>

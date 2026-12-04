@@ -4,6 +4,10 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CallNowLink from "../components/CallNowLink.astro";
 import { business } from "../data/business";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/global.css";
 
 interface Props { title: string; description: string }
@@ -13,17 +17,31 @@ const { title, description } = Astro.props;
 <html lang={business.lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <Seo {title} {description} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#05070f" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/png" href={business.mark.src} />
-
+    <script is:inline>
+      // Oculta los elementos animables solo si habrá animación; si el script principal
+      // no arranca en 3,5 s, se muestra todo el contenido tal cual.
+      (function () {
+        var d = document.documentElement;
+        try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") d.dataset.theme = t; } catch (e) {}
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        d.classList.add("motion");
+        setTimeout(function () { if (!d.classList.contains("motion-ready")) d.classList.remove("motion"); }, 3500);
+      })();
+    </script>
   </head>
-  <body>
-    <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Saltar al contenido</a>
+  <body class="overflow-x-clip">
+    <a href="#contenido" class="sr-only z-[60] rounded-full bg-solar px-5 py-3 font-semibold text-night focus:not-sr-only focus:fixed focus:top-4 focus:left-4">Saltar al contenido</a>
     <Header />
-    <main id="contenido" tabindex="-1"><slot /></main>
+    <main id="contenido" tabindex="-1" class="outline-none"><slot /></main>
     <Footer />
     <CallNowLink />
+    <script>
+      import "../scripts/motion.ts";
+    </script>
   </body>
 </html>

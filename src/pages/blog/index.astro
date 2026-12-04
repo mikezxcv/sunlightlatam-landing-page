@@ -1,8 +1,10 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
 import BlogPreview from "../../components/BlogPreview.astro";
 import { business } from "../../data/business";
 ---
 <BaseLayout title={`Blog | ${business.name}`} description="Artículos sobre el uso y mantenimiento de paneles solares.">
-  <BlogPreview full />
+  <PageHero eyebrow="Blog" title="Blog de energía solar para hogares y negocios" lead="Artículos sobre el uso y mantenimiento de paneles solares." />
+  <div class="bg-paper pt-16 sm:pt-20"><BlogPreview full /></div>
 </BaseLayout>

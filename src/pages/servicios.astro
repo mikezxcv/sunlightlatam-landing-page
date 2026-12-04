@@ -1,8 +1,18 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
 import ServiceCards from "../components/ServiceCards.astro";
+import Process from "../components/Process.astro";
+import Faq from "../components/Faq.astro";
 import { business } from "../data/business";
 ---
 <BaseLayout title={`Servicios | ${business.name}`} description="Instalación residencial, comercial y mantenimiento de sistemas solares.">
+  <PageHero
+    eyebrow="Servicios"
+    title={`Instalación y mantenimiento de paneles solares en ${business.area}`}
+    lead="Instalación residencial, comercial y mantenimiento de sistemas solares, con un mismo equipo de principio a fin."
+  />
   <ServiceCards full />
+  <Process />
+  <Faq />
 </BaseLayout>

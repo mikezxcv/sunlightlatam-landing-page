@@ -1,18 +1,78 @@
 ---
-import { business } from "../data/business";
+import Icon from "./Icon.astro";
+import { business, navigation } from "../data/business";
+import { services } from "../data/services";
+
+const onContact = Astro.url.pathname === "/contacto/";
+const year = new Date().getFullYear();
 ---
-<footer id="contacto" class="bg-footer pt-7 pb-24 sm:pt-8" aria-labelledby="contact-title">
-  <div class="shell grid gap-5 sm:grid-cols-[auto_1fr] sm:items-center lg:grid-cols-[auto_1fr_auto]">
-    <h2 id="contact-title" class="section-title">Contacto</h2>
-    <div class="sm:border-s sm:border-ink sm:ps-6">
-      <p class="max-w-[34ch] font-semibold">¿Listo para aprovechar la energía solar en tu hogar o negocio?</p>
-      {business.phone ? (
-        <a class="mt-1 inline-flex min-h-11 items-center font-bold underline underline-offset-4" href={business.phoneHref}>{business.phone}</a>
-      ) : (
-        <p class="mt-2 text-sm">Número de contacto próximamente.</p>
-      )}
-      {business.email && <a class="block font-bold underline" href={`mailto:${business.email}`}>{business.email}</a>}
+<footer id="contacto" data-glow class="footer grain relative isolate overflow-hidden bg-night text-white" aria-labelledby="footer-title">
+  <div class="footer-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -top-[30rem] left-1/2 -z-10 size-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(244_116_19/0.28),transparent_62%)]" aria-hidden="true"></div>
+
+  <div class="shell relative pt-24 sm:pt-32">
+    {!onContact && (
+      <div class="grid gap-10 border-b border-white/10 pb-20 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div>
+          <p class="eyebrow text-white/70" data-reveal>Contacto</p>
+          <h2 id="footer-title" data-split class="display-xl mt-6 max-w-[12ch]">¿Listo para encender tu techo?</h2>
+          <p class="mt-6 max-w-md text-lg text-white/65" data-reveal>¿Listo para aprovechar la energía solar en tu hogar o negocio? Cuéntanos tu proyecto y te contactamos.</p>
+        </div>
+        <div class="flex flex-wrap gap-3" data-reveal>
+          <a class="action" href="/contacto/" data-magnetic>Solicita una cotización <span class="action-arrow"><Icon name="arrow" class="size-4" /></span></a>
+          {business.phoneHref && <a class="ghost ghost-dark" href={business.phoneHref}><Icon name="phone" class="size-4" /> Llamar</a>}
+        </div>
+      </div>
+    )}
+    {onContact && <h2 id="footer-title" class="sr-only">Información de {business.name}</h2>}
+
+    <div class="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.4fr]">
+      <div>
+        <p class="max-w-xs text-white/60">{business.description}.</p>
+        <p class="mt-6 inline-flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-white/50 uppercase"><Icon name="pin" class="size-4 text-solar" />{business.area}</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <p class="font-mono text-xs tracking-[0.2em] text-white/40 uppercase">Sitio</p>
+        <ul class="mt-5 grid gap-2">
+          {navigation.map(({ href, label }) => <li><a class="link-underline inline-flex min-h-9 items-center text-white/80 hover:text-white" href={href}>{label}</a></li>)}
+        </ul>
+      </nav>
+      <div>
+        <p class="font-mono text-xs tracking-[0.2em] text-white/40 uppercase">Servicios</p>
+        <ul class="mt-5 grid gap-2">
+          {services.map(({ slug, title }) => <li><a class="link-underline inline-flex min-h-9 items-center text-white/80 hover:text-white" href={`/servicios/${slug}/`}>{title}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="font-mono text-xs tracking-[0.2em] text-white/40 uppercase">Hablemos</p>
+        <ul class="mt-5 grid gap-3">
+          {business.phone ? (
+            <li><a class="inline-flex min-h-11 items-center gap-3 text-lg text-white hover:text-solar" href={business.phoneHref}><Icon name="phone" class="size-5 text-solar" />{business.phoneDisplay}</a></li>
+          ) : (
+            <li class="text-white/60">Número de contacto próximamente.</li>
+          )}
+          {business.email && <li><a class="inline-flex min-h-11 items-center gap-3 break-all text-white hover:text-solar" href={`mailto:${business.email}`}><Icon name="mail" class="size-5 shrink-0 text-solar" />{business.email}</a></li>}
+        </ul>
+      </div>
     </div>
-    {Astro.url.pathname !== "/contacto/" && <a class="action justify-self-start sm:col-start-2 lg:col-start-auto" href="/contacto/">Solicita una cotización</a>}
+  </div>
+
+  <div class="relative select-none" aria-hidden="true">
+    <p class="wordmark text-center font-display leading-[0.78] font-bold tracking-[-0.06em]" data-reveal>SUNLIGHT</p>
+  </div>
+
+  <div class="shell relative flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-6 pb-28 font-mono text-[0.7rem] tracking-[0.16em] text-white/40 uppercase sm:pe-48 sm:pb-6 lg:pe-52">
+    <p>© {year} {business.name} · Solar &amp; Maintenance Solutions</p>
+    <a href="#contenido" class="link-underline hover:text-white">Volver arriba ↑</a>
   </div>
 </footer>
+
+<style>
+  .footer-glow { background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 30%), rgb(255 202 8 / 0.1), transparent 60%); }
+  .wordmark {
+    font-size: clamp(3.5rem, 15.5vw, 19rem);
+    background: linear-gradient(180deg, rgb(255 202 8 / 0.95) 0%, rgb(244 116 19 / 0.75) 45%, rgb(5 7 15 / 0) 92%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: -0.12em;
+  }
+</style>

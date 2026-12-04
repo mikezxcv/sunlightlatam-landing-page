@@ -3,6 +3,8 @@ import { Image } from "astro:assets";
 import { business } from "../../data/business";
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+import Icon from "../../components/Icon.astro";
 
 export async function getStaticPaths() {
   return (await getCollection("blog")).map((post) => ({ params: { slug: post.id }, props: { post } }));
@@ -12,17 +14,21 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 <BaseLayout title={`${post.data.title} | ${business.name}`} description={post.data.description}>
-  <article class="shell py-10 sm:py-16">
-    <div class="mx-auto max-w-3xl">
-      <a class="inline-flex min-h-11 items-center font-bold text-brand underline underline-offset-4" href="/blog/">Volver al blog</a>
-      <h1 class="mt-4 text-4xl font-black tracking-tight sm:text-5xl">{post.data.title}</h1>
-      <p class="mt-4 text-lg font-medium">{post.data.description}</p>
-      <figure class="mt-6">
-        <Image src={post.data.hero} alt={post.data.heroAlt} widths={[480, 768, 1200]} sizes="(min-width: 800px) 768px, 100vw" class="aspect-[3/2] w-full rounded-xl object-cover" />
-        {post.data.heroCaption && <figcaption class="mt-2 text-sm">{post.data.heroCaption}</figcaption>}
+  <PageHero eyebrow="Artículo" title={post.data.title} lead={post.data.description} back={{ href: "/blog/", label: "Volver al blog" }} />
+  <article class="bg-paper pb-24 sm:pb-32">
+    <div class="shell">
+      <figure class="-mt-16 sm:-mt-24">
+        <div data-clip class="relative aspect-16/10 overflow-hidden rounded-4xl lg:aspect-[21/9]">
+          <Image src={post.data.hero} alt={post.data.heroAlt} widths={[640, 1024, 1600]} sizes="(min-width: 1440px) 1360px, 100vw" class="absolute inset-0 size-full object-cover" />
+        </div>
+        {post.data.heroCaption && <figcaption class="mx-auto mt-4 max-w-3xl font-mono text-xs tracking-wide text-fg/55">{post.data.heroCaption}</figcaption>}
       </figure>
-      <div class="mt-8 space-y-4 leading-relaxed [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-extrabold">
+      <div class="prose-sun mx-auto mt-16 max-w-3xl" data-reveal>
         <Content />
+      </div>
+      <div class="mx-auto mt-16 flex max-w-3xl flex-wrap items-center justify-between gap-6 rounded-4xl bg-night p-8 text-white ring-1 ring-white/10 sm:p-10" data-reveal>
+        <p class="max-w-sm font-display text-2xl font-semibold tracking-tight">¿Tienes dudas sobre tu sistema?</p>
+        <a class="action" href="/contacto/" data-magnetic>Habla con el equipo <span class="action-arrow"><Icon name="arrow" class="size-4" /></span></a>
       </div>
     </div>
   </article>
