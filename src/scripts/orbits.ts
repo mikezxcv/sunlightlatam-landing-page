@@ -7,7 +7,7 @@
 type Orbit = { a: number; tilt: number; phase: number; speed: number; size: number; warm: boolean; alpha: number };
 type Star = { x: number; y: number; r: number; phase: number; speed: number };
 
-export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement) {
+export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement, progressSource?: HTMLElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -48,17 +48,23 @@ export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement) {
     build();
   }
 
+  // Progreso del scroll sobre el hero (0 arriba, 1 al salir): las órbitas se abren,
+  // se inclinan hacia la cámara y giran más rápido. Se amortigua por fotograma.
+  let progress = 0, eased = 0, spin = 0, last = 0;
+
   function draw(time: number) {
     const t = time / 1000;
     const c = ctx!;
     c.clearRect(0, 0, width, height);
+    const spread = 1 + eased * 1.8;
+    const open = 1 + eased * 3.2;
 
     for (const s of stars) {
       const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
       c.globalAlpha = tw * 0.45;
       c.fillStyle = "#f7941d";
       c.beginPath();
-      c.arc(s.x + pointer.x * 6, s.y + pointer.y * 4, s.r, 0, Math.PI * 2);
+      c.arc(s.x + pointer.x * 6, s.y + pointer.y * 4 - eased * height * 0.3, s.r * (1 + eased * 1.6), 0, Math.PI * 2);
       c.fill();
     }
 
@@ -69,16 +75,17 @@ export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement) {
 
     c.lineWidth = 1;
     for (const o of orbits) {
-      const ry = o.a * o.tilt;
-      c.globalAlpha = o.alpha;
-      c.globalAlpha = o.warm ? o.alpha : o.alpha * 0.55;
+      const rx = o.a * spread;
+      const ry = Math.min(rx * 0.92, o.a * o.tilt * open);
+      const boost = 1 + eased * 1.2; // con la luz cálida las líneas se refuerzan para no perderse
+      c.globalAlpha = Math.min(1, (o.warm ? o.alpha : o.alpha * 0.55) * boost);
       c.strokeStyle = o.warm ? "#f47413" : "#101b30";
       c.beginPath();
-      c.ellipse(cx, cy, o.a, ry, 0, Math.PI, Math.PI * 2);
+      c.ellipse(cx, cy, rx, ry, 0, Math.PI, Math.PI * 2);
       c.stroke();
 
-      const angle = o.phase + t * o.speed * 0.35;
-      const x = cx + Math.cos(angle) * o.a;
+      const angle = o.phase + spin * o.speed * 0.35;
+      const x = cx + Math.cos(angle) * rx;
       const y = cy + Math.sin(angle) * ry;
       if (y > cy + 2) continue; // la cara oculta queda detrás del horizonte
       c.globalAlpha = Math.min(1, o.alpha * 5);
@@ -91,13 +98,18 @@ export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement) {
   }
 
   function loop(time: number) {
+    const dt = last ? Math.min(0.05, (time - last) / 1000) : 0;
+    last = time;
     pointer.x += (pointer.tx - pointer.x) * 0.04;
     pointer.y += (pointer.ty - pointer.y) * 0.04;
+    eased += (progress - eased) * (1 - Math.pow(0.88, dt * 60));
+    spin += dt * (1 + eased * 4);
     draw(time);
     if (running) raf = requestAnimationFrame(loop);
   }
 
-  const play = () => { if (!running && !reduceMotion) { running = true; raf = requestAnimationFrame(loop); } };
+  const play = () => { if (!running && !reduceMotion) { running = true; last = 0; raf = requestAnimationFrame(loop); } };
+  progressSource?.addEventListener("hero:progress", (event) => { progress = (event as CustomEvent<number>).detail; });
   const pause = () => { running = false; cancelAnimationFrame(raf); };
 
   resize();

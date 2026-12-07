@@ -13,7 +13,7 @@ import { business } from "../data/business";
   />
   <section class="bg-paper pb-24 sm:pb-32" aria-label="Formulario y datos de contacto">
     <div class="shell grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-      <div class="-mt-10 grid content-start gap-4 sm:-mt-16" data-reveal-group>
+      <div class="relative z-10 -mt-10 grid content-start gap-4 sm:-mt-16" data-reveal-group>
         {business.phoneHref && (
           <a href={business.phoneHref} class="group flex items-center gap-4 rounded-[1.75rem] bg-linear-to-br from-solar via-amber to-accent p-5 sm:gap-5 text-night shadow-[0_30px_60px_-34px_rgb(244_116_19/0.9)] ring-1 ring-black/5 transition-shadow hover:shadow-[0_36px_70px_-30px_rgb(244_116_19/1)] sm:p-8">
             <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/90 text-brand sm:size-14"><Icon name="phone" class="size-6" /></span>
@@ -33,7 +33,7 @@ import { business } from "../data/business";
         </div>
         {!business.phoneHref && !business.email && <p>Publicaremos aquí el teléfono y el correo de atención.</p>}
       </div>
-      <div class="lg:-mt-16" data-reveal>
+      <div class="relative z-10 lg:-mt-16" data-reveal>
         <ContactForm />
       </div>
     </div>

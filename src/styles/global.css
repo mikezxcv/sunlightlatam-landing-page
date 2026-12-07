@@ -27,7 +27,8 @@
 
 @view-transition { navigation: auto; }
 
-:root { color-scheme: light; }
+/* "only light" también excluye el sitio del modo oscuro automático de Chrome */
+:root { color-scheme: only light; }
 
 @layer base {
   html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }

@@ -28,7 +28,7 @@ El resultado de producción se genera en `dist/`.
 - Tipografías: Bricolage Grotesque (titulares), Inter (texto) e IBM Plex Mono (etiquetas), servidas localmente con Fontsource.
 - `src/scripts/motion.ts` usa GSAP + ScrollTrigger y Lenis (scroll suave). Las animaciones se activan con atributos:
   `data-split` (titular por palabras), `data-reveal` / `data-reveal-group` (aparición), `data-scrub-words` (texto que se enciende),
-  `data-clip` (imagen que se abre), `data-parallax`, `data-stack-card` (servicios apilados), `data-horizontal` (galería anclada),
+  `data-clip` (imagen que se abre), `data-parallax`, `data-stack-card` (servicios apilados), `data-cylinder` (galería de tarjetas en cilindro),
   `data-arc-section` (arco del proceso), `data-sunmark` (logotipo animado) y `data-magnetic` (botones magnéticos).
 - `src/scripts/orbits.ts` dibuja las órbitas y estrellas del hero en un canvas.
 - Las transiciones entre páginas usan View Transitions de CSS (`@view-transition`).

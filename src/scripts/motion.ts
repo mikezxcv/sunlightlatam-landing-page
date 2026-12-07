@@ -93,19 +93,38 @@ function initHero() {
     .from(words, { yPercent: 115, rotate: 4, duration: 1.4, stagger: 0.07 }, 0.35)
     .from($$("[data-hero-fade]", hero), { y: 24, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.9);
 
-  // Al desplazarse: el sol sube y el contenido se aleja. Se anima el contenedor de
-  // cada capa (no el mismo elemento que la entrada) para que, al volver arriba,
-  // el hero recupere exactamente el estado final de la intro.
+  // Al desplazarse el amanecer se expande: el hero queda fijo sobre una pista extra
+  // (si cabe en la pantalla) mientras el sol sube y crece hasta llenar el cielo, el
+  // horizonte se hunde y se ensancha, las órbitas se abren y la luz se vuelve cálida.
+  // Se anima el contenedor de cada capa (no el mismo elemento que la entrada) para
+  // que, al volver arriba, el hero recupere exactamente el estado final de la intro.
+  const frameEl = hero.closest<HTMLElement>("[data-hero-frame]");
+  const runway = frameEl?.querySelector<HTMLElement>("[data-hero-runway]");
+  const setPin = () => frameEl?.toggleAttribute("data-pin", hero.offsetHeight <= window.innerHeight * 1.05);
+  setPin();
+  ScrollTrigger.addEventListener("refreshInit", setPin);
+
   const horizon = hero.querySelector<HTMLElement>("[data-hero-horizon-layer]");
-  const lift = () => -(horizon?.offsetHeight ?? 0) * 0.06;
+  const vh = () => window.innerHeight;
+  const small = () => window.innerWidth < 768;
+  const frame = () => (window.innerWidth < 640 ? 10 : 16);
   const scroll = gsap.timeline({
     defaults: { ease: "none" },
-    scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.4, invalidateOnRefresh: true },
+    scrollTrigger: {
+      trigger: hero, start: "top top", invalidateOnRefresh: true, scrub: 0.5,
+      // Con pista: la expansión ocupa la pista y termina cuando el hero empieza a irse.
+      end: () => (runway?.offsetHeight ? `+=${runway.offsetHeight + hero.offsetHeight * 0.3}` : "bottom top"),
+      onUpdate: (self) => hero.dispatchEvent(new CustomEvent("hero:progress", { detail: self.progress })),
+    },
   });
-  scroll.to("[data-hero-sun-layer]", { yPercent: -28, scale: 1.25 }, 0)
-    .to(horizon, { y: lift }, 0)
-    .to("[data-hero-flare]", { y: lift }, 0)
-    .to("[data-hero-content]", { yPercent: -18, opacity: 0.1 }, 0);
+  scroll.fromTo(hero, { clipPath: "inset(0px 0px 0px 0px round 0px)" }, {
+    clipPath: () => `inset(${frame()}px ${frame()}px ${frame()}px ${frame()}px round ${frame() * 2}px)`, duration: 0.3,
+  }, 0)
+    .to("[data-hero-content]", { yPercent: -10, scale: 0.94, opacity: 0, transformOrigin: "50% 0%", duration: 0.4, ease: "power1.in" }, 0)
+    .to("[data-hero-sun-layer]", { y: () => -vh() * (small() ? 0.22 : 0.3), scale: () => (small() ? 2.8 : 3.6), duration: 1, ease: "power1.inOut" }, 0)
+    .to(horizon, { y: () => vh() * 0.22, scale: 1.3, transformOrigin: "50% 0%", duration: 1, ease: "power1.inOut" }, 0)
+    .to("[data-hero-flare]", { y: () => vh() * 0.22, duration: 1, ease: "power1.inOut" }, 0)
+    .fromTo("[data-hero-glow]", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power1.out" }, 0.1);
 }
 
 /* ----------------------------------------------------------------------------
@@ -133,16 +152,17 @@ function initReveals() {
   });
 
   $$("[data-reveal]").forEach((el) => {
-    track(gsap.fromTo(el, { y: 48, opacity: 0 }, {
-      y: 0, opacity: 1, duration: 1.3, ease: "expo.out", delay: Number(el.dataset.reveal) || 0,
-      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+    track(gsap.fromTo(el, { y: 40, opacity: 0, filter: "blur(8px)" }, {
+      y: 0, opacity: 1, filter: "blur(0px)", duration: 1.3, ease: "expo.out", delay: Number(el.dataset.reveal) || 0,
+      clearProps: "filter", scrollTrigger: { trigger: el, start: "top 90%", once: true },
     }));
   });
 
+  // Tarjetas: suben, se enfocan y crecen un poco, una tras otra.
   $$("[data-reveal-group]").forEach((group) => {
-    track(gsap.fromTo(group.children, { y: 56, opacity: 0 }, {
-      y: 0, opacity: 1, duration: 1.2, ease: "expo.out", stagger: 0.09,
-      scrollTrigger: { trigger: group, start: "top 88%", once: true },
+    track(gsap.fromTo(group.children, { y: 64, scale: 0.96, opacity: 0, filter: "blur(12px)" }, {
+      y: 0, scale: 1, opacity: 1, filter: "blur(0px)", duration: 1.3, ease: "expo.out", stagger: 0.1,
+      clearProps: "filter,scale", scrollTrigger: { trigger: group, start: "top 88%", once: true },
     }));
   });
 
@@ -213,13 +233,90 @@ function initStack() {
   gsap.matchMedia().add("(min-height: 621px)", () => {
     const cards = $$("[data-stack-card]");
     cards.forEach((card, index) => {
+      // Entrada: la tarjeta llega inclinada desde abajo y se endereza (se anima la
+      // ranura que la contiene para no competir con el retroceso de la propia tarjeta).
+      // La escala compensa la perspectiva: el borde que se acerca no rebasa la pantalla.
+      const slot = card.parentElement;
+      if (slot && index > 0) {
+        gsap.fromTo(slot, { rotationX: -14, y: 60, scale: 0.9, transformPerspective: 1400, transformOrigin: "50% 100%" }, {
+          rotationX: 0, y: 0, scale: 1, ease: "none",
+          scrollTrigger: { trigger: slot, start: "top bottom", end: "top 55%", scrub: 0.5 },
+        });
+      }
       const next = cards[index + 1];
       if (!next) return;
+      // Retroceso: se reduce, se inclina hacia atrás y se atenúa cuando llega la siguiente.
       // Valores de partida explícitos: interpolar el filtro desde "none" empieza en 0 (negro).
-      gsap.fromTo(card, { scale: 1, filter: "brightness(1) saturate(1)" }, {
-        scale: 0.92 - (cards.length - index - 2) * 0.02, filter: "brightness(0.92) saturate(0.85)", ease: "none",
+      gsap.fromTo(card, { scale: 1, rotationX: 0, filter: "brightness(1) saturate(1)" }, {
+        scale: 0.9 - (cards.length - index - 2) * 0.03, rotationX: 9, transformPerspective: 1400, transformOrigin: "50% 0%",
+        filter: "brightness(0.92) saturate(0.85)", ease: "none",
         scrollTrigger: { trigger: next, start: "top 85%", end: "top 15%", scrub: true },
       });
+    });
+  });
+}
+
+/* ----------------------------------------------------------------------------
+ * Galería en cilindro: tarjetas separadas que giran en perspectiva mientras el
+ * escenario queda fijo. Solo escribe transform y opacity, con amortiguación por
+ * fotograma, y no hace nada mientras el cilindro está en reposo.
+ * -------------------------------------------------------------------------- */
+function initCylinder() {
+  $$("[data-cylinder]").forEach((section) => {
+    const cards = $$("[data-cyl-card]", section);
+    const scrims = $$("[data-cyl-scrim]", section);
+    const backs = $$("[data-cyl-bg]", section);
+    const index = section.querySelector<HTMLElement>("[data-cyl-index]");
+    const head = section.querySelector<HTMLElement>(".cyl-head");
+    const n = cards.length;
+    if (!n) return;
+    const STEP = 24;          // grados entre tarjetas
+    const GAP = 1.22;         // separación respecto al alto de la tarjeta
+    const OVERSCAN = 0.25;    // la primera y la última no quedan congeladas al centro
+    let radius = 1000, target = -OVERSCAN, current = Infinity, shown = -1;
+    const measure = () => {
+      const h = cards[0].offsetHeight;
+      if (h) radius = (h * GAP) / Math.sin((STEP * Math.PI) / 180);
+      current = Infinity; // fuerza un nuevo dibujo
+    };
+    const render = (f: number) => {
+      for (let i = 0; i < n; i++) {
+        const rel = i - f, d = Math.abs(rel), rad = (rel * STEP * Math.PI) / 180;
+        const y = radius * Math.sin(rad), z = radius * Math.cos(rad) - radius;
+        const card = cards[i];
+        const opacity = d > 3.2 ? 0 : Math.max(0, 1 - d * 0.26);
+        card.style.opacity = opacity.toFixed(3);
+        card.style.visibility = opacity ? "visible" : "hidden";
+        if (opacity) card.style.transform = `translate3d(0, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${(rel * STEP).toFixed(2)}deg) translate(-50%, -50%)`;
+        const scrim = scrims[i];
+        if (scrim) scrim.style.opacity = Math.min(0.5, d * 0.3).toFixed(3);
+        const back = backs[i];
+        if (back) {
+          back.style.opacity = Math.max(0, 1 - d).toFixed(3);
+          back.style.transform = `translateY(${(rel * 18).toFixed(1)}%) scale(1.5)`;
+        }
+      }
+      // El título se retira hacia arriba cuando la primera foto sube a su zona.
+      if (head) {
+        const away = Math.min(1, Math.max(0, f) / 0.6);
+        head.style.opacity = (1 - away).toFixed(3);
+        head.style.transform = `translateY(${(-away * 32).toFixed(1)}px)`;
+      }
+      const k = Math.max(0, Math.min(n - 1, Math.round(f)));
+      if (k !== shown && index) { shown = k; index.textContent = String(k + 1).padStart(2, "0"); }
+    };
+    ScrollTrigger.create({
+      trigger: section, start: "top top", end: "bottom bottom",
+      onUpdate: (self) => { target = self.progress * (n - 1 + OVERSCAN * 2) - OVERSCAN; },
+      onRefresh: (self) => { measure(); target = self.progress * (n - 1 + OVERSCAN * 2) - OVERSCAN; },
+    });
+    measure();
+    gsap.ticker.add((_time, delta) => {
+      if (current === Infinity) { current = target; render(current); return; }
+      const diff = target - current;
+      if (Math.abs(diff) < 0.0005) return;
+      current += diff * (1 - Math.pow(1 - 0.14, delta / 16.67)); // amortiguación independiente de los FPS
+      render(current);
     });
   });
 }
@@ -246,34 +343,6 @@ function initArc() {
     ScrollTrigger.create({
       trigger: section, start: "top 60%", end: "bottom 70%", scrub: 0.8,
       onUpdate: (self) => render(self.progress),
-    });
-  });
-}
-
-/* ----------------------------------------------------------------------------
- * Galería horizontal anclada (solo escritorio).
- * -------------------------------------------------------------------------- */
-function initHorizontal() {
-  const mm = gsap.matchMedia();
-  mm.add("(min-width: 1024px)", () => {
-    $$("[data-horizontal]").forEach((section) => {
-      const track = section.querySelector<HTMLElement>("[data-horizontal-track]");
-      if (!track) return;
-      const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 64);
-      gsap.to(track, {
-        x: () => -distance(), ease: "none",
-        scrollTrigger: {
-          trigger: section, start: "top top", end: () => `+=${distance()}`, pin: true, scrub: 0.8,
-          invalidateOnRefresh: true, anticipatePin: 1,
-          onUpdate: (self) => section.style.setProperty("--progress", self.progress.toFixed(3)),
-        },
-      });
-      $$("[data-horizontal-item] img", section).forEach((img) => {
-        gsap.fromTo(img, { xPercent: -8 }, {
-          xPercent: 8, ease: "none",
-          scrollTrigger: { trigger: section, start: "top top", end: () => `+=${distance()}`, scrub: true },
-        });
-      });
     });
   });
 }
@@ -339,7 +408,7 @@ if (reduceMotion) {
   initReveals();
   initStack();
   initArc();
-  initHorizontal();
+  initCylinder();
   initPointer();
   initVelocity(lenis);
 

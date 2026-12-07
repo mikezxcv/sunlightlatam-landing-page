@@ -12,7 +12,7 @@ const tones = [
   { card: "bg-[#fff1df] text-fg ring-accent/15", muted: "text-fg/65", chip: "bg-card text-brand ring-1 ring-accent/15", link: "text-brand" },
 ];
 ---
-<section id="servicios" class:list={["relative pt-24 pb-24 text-fg sm:pt-32 sm:pb-32", full ? "bg-paper" : "bg-cream"]} aria-labelledby="services-title">
+<section id="servicios" class:list={["relative overflow-x-clip pt-24 pb-24 text-fg sm:pt-32 sm:pb-32", full ? "bg-paper" : "bg-cream"]} aria-labelledby="services-title">
   <div class="shell">
     <div class="flex flex-wrap items-end justify-between gap-8">
       <div>
@@ -28,7 +28,7 @@ const tones = [
       </p>
     </div>
 
-    <ol class="mt-16 grid gap-6 sm:mt-20">
+    <ol class="mt-16 grid gap-12 sm:mt-20 sm:gap-20">
       {services.map(({ slug, icon, title, description, image, alt, paragraphs }, index) => {
         const tone = tones[index % tones.length];
         return (
@@ -64,9 +64,9 @@ const tones = [
 </section>
 
 <style>
-  .service-slot { top: calc(5.5rem + var(--i) * 0.9rem); }
+  .service-slot { top: calc(5.5rem + var(--i) * 1.1rem); }
   @media (min-width: 768px) {
-    .service-slot { top: calc(6.5rem + var(--i) * 1.25rem); }
+    .service-slot { top: calc(6.5rem + var(--i) * 1.75rem); }
     .service-slot article { min-height: min(36rem, 78svh); }
   }
   /* En pantallas muy bajas la tarjeta no cabe completa: se desactiva el apilado */

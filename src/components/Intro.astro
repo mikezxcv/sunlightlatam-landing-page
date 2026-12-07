@@ -24,17 +24,33 @@ const pillars = [
         En Sunlight diseñamos cada sistema solar a partir de cómo consumes energía, del espacio en tu techo y del ritmo de tu operación. Después lo instalamos y lo cuidamos para que siga rindiendo.
       </p>
 
-      <ul class="mt-16 grid gap-px overflow-hidden rounded-3xl bg-fg/10 ring-1 ring-fg/10 sm:grid-cols-3" data-reveal-group>
-        {pillars.map(({ icon, title, text }) => (
-          <li class="group bg-paper p-6 transition-colors duration-500 hover:bg-card sm:p-7">
-            <span class="grid size-12 place-items-center rounded-2xl bg-linear-to-br from-solar to-accent text-night transition-transform duration-700 ease-out-expo group-hover:-rotate-12 group-hover:scale-110">
-              <Icon name={icon} class="size-6" />
-            </span>
-            <h3 class="mt-8 text-xl font-semibold tracking-tight">{title}</h3>
-            <p class="mt-2 text-fg/70 text-pretty">{text}</p>
+      {/* Tarjetas separadas: cada una flota con su propia sombra y se eleva al pasar el cursor */}
+      <ul class="mt-16 grid gap-4 sm:grid-cols-3 sm:gap-5" data-reveal-group>
+        {pillars.map(({ icon, title, text }, index) => (
+          <li class="pillar group relative overflow-hidden rounded-[1.75rem] bg-card p-6 ring-1 ring-fg/8 shadow-[0_24px_50px_-36px_rgb(16_27_48/0.45)] sm:p-7">
+            <span class="pillar-glow pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-[radial-gradient(circle,rgb(255_166_61/0.35),transparent_70%)] opacity-0 transition-opacity duration-700" aria-hidden="true"></span>
+            <div class="relative flex items-start justify-between">
+              <span class="grid size-12 place-items-center rounded-2xl bg-linear-to-br from-solar to-accent text-night shadow-[0_12px_24px_-12px_rgb(244_116_19/0.8)] transition-transform duration-700 ease-out-expo group-hover:-rotate-12 group-hover:scale-110">
+                <Icon name={icon} class="size-6" />
+              </span>
+              <span class="font-mono text-xs tracking-[0.2em] text-fg/40" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            </div>
+            <h3 class="relative mt-8 text-xl font-semibold tracking-tight">{title}</h3>
+            <p class="relative mt-2 text-fg/70 text-pretty">{text}</p>
           </li>
         ))}
       </ul>
     </div>
   </div>
 </section>
+
+<style>
+  /* Elevación al pasar el cursor (solo con puntero fino; se usa translate para no
+     competir con el transform de la animación de entrada). */
+  .pillar { transition: translate 0.7s var(--ease-out-expo), box-shadow 0.7s var(--ease-out-expo); }
+  @media (hover: hover) and (pointer: fine) {
+    .pillar:hover { translate: 0 -6px; box-shadow: 0 36px 60px -34px rgb(244 116 19 / 0.55); }
+    .pillar:hover .pillar-glow { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pillar { transition: none; } .pillar:hover { translate: none; } }
+</style>

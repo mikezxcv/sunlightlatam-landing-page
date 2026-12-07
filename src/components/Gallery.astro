@@ -9,6 +9,8 @@ const { full = false } = Astro.props;
 const large = full
   ? await Promise.all(gallery.map(({ image }) => getImage({ src: image, width: Math.min(image.width, 1800), format: "webp" })))
   : [];
+// Fondos del cilindro: miniaturas de 96 px que el navegador amplía y desenfoca (muy ligeras).
+const blurred = full ? [] : await Promise.all(homeGallery.map(({ image }) => getImage({ src: image, width: 96, format: "webp", quality: 60 })));
 ---
 {full ? (
   <section id="galeria" class="bg-paper pb-24 sm:pb-32" aria-label="Fotografías">
@@ -51,32 +53,35 @@ const large = full
     </dialog>
   </section>
 ) : (
-  <section id="galeria" data-horizontal class="relative overflow-hidden bg-cream py-24 text-fg sm:py-32 lg:flex lg:h-svh lg:flex-col lg:justify-center lg:py-0" aria-labelledby="gallery-title">
-    <div class="shell flex flex-wrap items-end justify-between gap-6">
-      <div>
-        <p class="eyebrow text-brand" data-reveal>Galería</p>
-        <h2 id="gallery-title" data-split class="display-lg mt-6 max-w-[14ch]">En campo, bajo el sol</h2>
+  <section id="galeria" data-cylinder class="cyl relative bg-cream text-fg" style={`--n:${homeGallery.length}`} aria-labelledby="gallery-title">
+    {/* Tarjetas separadas que giran sobre un cilindro al hacer scroll. Sin JavaScript
+        o con "reducir movimiento" se muestran como una fila deslizable. */}
+    <div class="cyl-stage">
+      <div class="cyl-bg" aria-hidden="true">
+        {blurred.map(({ src }) => <img data-cyl-bg src={src} alt="" width="96" height="96" decoding="async" loading="lazy" />)}
       </div>
-      <a href="/galeria/" class="ghost ghost-light" data-magnetic>Ver todas las fotos <Icon name="arrow" class="size-4" /></a>
-    </div>
+      <div class="cyl-veil" aria-hidden="true"></div>
 
-    <div class="mt-12 overflow-x-auto overscroll-x-contain [scrollbar-width:none] lg:mt-14 lg:overflow-visible" tabindex="0" role="region" aria-label="Fotos del equipo en campo">
-      <ul data-horizontal-track class="flex w-max snap-x snap-mandatory items-start gap-4 px-5 sm:gap-6 sm:px-8 lg:snap-none lg:px-14">
-        {homeGallery.map(({ image, alt }, index) => (
-          <li data-horizontal-item class:list={["group relative shrink-0 snap-start overflow-hidden rounded-[1.75rem] shadow-[0_30px_60px_-40px_rgb(16_27_48/0.5)]", index % 2 ? "w-[72vw] sm:w-[22rem] lg:mt-16 lg:w-[26rem]" : "w-[82vw] sm:w-[30rem] lg:w-[36rem]"]}>
-            <div class:list={["relative overflow-hidden", index % 2 ? "aspect-[4/5]" : "aspect-[4/3]"]}>
-              <Image src={image} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 36rem, 82vw" class="absolute inset-0 size-full scale-[1.18] object-cover transition-[filter] duration-700 group-hover:brightness-110" />
-            </div>
+      <div class="cyl-head shell">
+        <p class="eyebrow text-brand" data-reveal>Galería</p>
+        <h2 id="gallery-title" data-split class="display-lg mt-5">En campo, bajo el sol</h2>
+      </div>
+
+      <ul class="cyl-track" aria-label="Fotos del equipo en campo">
+        {homeGallery.map(({ image, alt }) => (
+          <li data-cyl-card class="cyl-card">
+            <Image src={image} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 40rem, 86vw" class="absolute inset-0 size-full object-cover" />
+            <span data-cyl-scrim class="cyl-scrim" aria-hidden="true"></span>
           </li>
         ))}
       </ul>
-    </div>
 
-    <p class="shell mt-6 flex items-center gap-3 font-mono text-[0.65rem] tracking-[0.25em] text-fg/50 uppercase lg:hidden" aria-hidden="true">
-      Desliza <span class="swipe-hint inline-block">→</span>
-    </p>
-    <div class="shell mt-10 hidden lg:block" aria-hidden="true">
-      <div class="h-px w-full bg-fg/10"><div class="h-px origin-left bg-linear-to-r from-solar to-accent" style="transform: scaleX(var(--progress, 0))"></div></div>
+      <div class="cyl-bar shell">
+        <p class="font-mono text-xs tracking-[0.2em] text-fg/60" aria-hidden="true">
+          <span data-cyl-index class="text-fg">01</span> / {String(homeGallery.length).padStart(2, "0")}
+        </p>
+        <a href="/galeria/" class="ghost ghost-light bg-card/80 backdrop-blur-md" data-magnetic>Ver todas las fotos <Icon name="arrow" class="size-4" /></a>
+      </div>
     </div>
   </section>
 )}
@@ -112,8 +117,43 @@ const large = full
   </script>
 
 <style>
-  .swipe-hint { animation: swipe 1.6s var(--ease-out-expo) infinite; }
-  @keyframes swipe { 0% { transform: translateX(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateX(14px); opacity: 0; } }
+  /* Sin animación: título, fila deslizable de fotos y barra inferior */
+  .cyl { padding-block: 6rem; }
+  .cyl-bg, .cyl-veil, .cyl-scrim { display: none; }
+  .cyl-track {
+    display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-top: 3rem; padding-inline: 1.25rem; overscroll-behavior-x: contain;
+  }
+  .cyl-card {
+    position: relative; flex: 0 0 min(84vw, 36rem); aspect-ratio: 4 / 3; overflow: hidden;
+    border-radius: 1.5rem; scroll-snap-align: start; box-shadow: 0 30px 60px -40px rgb(16 27 48 / 0.5);
+  }
+  .cyl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: 2rem; }
+
+  /* Con animación: escenario fijo y tarjetas sobre un cilindro en perspectiva */
+  :global(html.motion) .cyl { height: calc(100svh + (var(--n) - 1) * 48svh); padding-block: 0; }
+  :global(html.motion) .cyl-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 1700px; }
+  :global(html.motion) .cyl-bg { display: block; position: absolute; inset: -12%; }
+  :global(html.motion) .cyl-bg img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
+    filter: blur(28px) saturate(1.2); will-change: opacity, transform;
+  }
+  :global(html.motion) .cyl-veil {
+    display: block; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(252 244 233 / 0.92) 0%, rgb(252 244 233 / 0.55) 40%, rgb(252 244 233 / 0.6) 70%, rgb(252 244 233 / 0.95) 100%);
+  }
+  :global(html.motion) .cyl-head { position: absolute; inset-inline: 0; top: clamp(5.5rem, 13svh, 8.5rem); z-index: 1; text-align: center; }
+  :global(html.motion) .cyl-head .eyebrow { justify-content: center; }
+  :global(html.motion) .cyl-track { position: absolute; inset: 0; z-index: 2; display: block; margin: 0; padding: 0; overflow: visible; }
+  :global(html.motion) .cyl-card {
+    position: absolute; left: 50%; top: 57%; width: min(86vw, 42rem, calc(52svh * 4 / 3));
+    transform: translate(-50%, -50%); will-change: transform, opacity; backface-visibility: hidden;
+    box-shadow: 0 50px 90px -50px rgb(16 27 48 / 0.6);
+  }
+  :global(html.motion) .cyl-scrim { display: block; position: absolute; inset: 0; background: var(--color-cream); opacity: 0; }
+  :global(html.motion) .cyl-bar { position: absolute; inset-inline: 0; bottom: max(1.75rem, env(safe-area-inset-bottom)); z-index: 3; margin: 0; }
+  /* En el teléfono la barra sube para no chocar con el botón flotante de llamada */
+  @media (max-width: 639px) { :global(html.motion) .cyl-bar { bottom: calc(5.25rem + env(safe-area-inset-bottom)); } }
   .lightbox[open] { animation: lb-in 500ms var(--ease-out-expo); }
   @keyframes lb-in { from { opacity: 0; } }
 </style>
