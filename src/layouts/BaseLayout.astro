@@ -19,15 +19,16 @@ const { title, description } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <Seo {title} {description} />
-    <meta name="theme-color" content="#05070f" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fffaf3" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/png" href={business.mark.src} />
     <script is:inline>
       // Oculta los elementos animables solo si habrá animación; si el script principal
       // no arranca en 3,5 s, se muestra todo el contenido tal cual.
       (function () {
         var d = document.documentElement;
-        try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") d.dataset.theme = t; } catch (e) {}
+        // El sitio solo tiene tema claro: se descarta la preferencia que guardaba la versión anterior.
+        try { localStorage.removeItem("theme"); } catch (e) {}
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         d.classList.add("motion");
         setTimeout(function () { if (!d.classList.contains("motion-ready")) d.classList.remove("motion"); }, 3500);

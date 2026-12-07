@@ -7,7 +7,6 @@
   --color-amber: #f7941d;
   --color-accent: #f47413;
   --color-ember: #f15a24;
-  /* Colores que cambian con el tema (ver :root[data-theme] más abajo) */
   --color-brand: #b64900;
   --color-cream: #fcf4e9;
   --color-paper: #fffaf3;
@@ -28,32 +27,7 @@
 
 @view-transition { navigation: auto; }
 
-/* Tema oscuro: se aplica con el modo del sistema o con el botón de la cabecera */
 :root { color-scheme: light; }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --color-brand: #ffad5c;
-  --color-cream: #0c111c;
-  --color-paper: #080b14;
-  --color-card: #111827;
-  --color-fg: #f3eee6;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --color-brand: #ffad5c;
-    --color-cream: #0c111c;
-    --color-paper: #080b14;
-    --color-card: #111827;
-    --color-fg: #f3eee6;
-  }
-}
-:root[data-theme="dark"] .theme-light-only, :root[data-theme="light"] .theme-dark-only { display: none; }
-:root:not([data-theme]) .theme-dark-only { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .theme-dark-only { display: revert; }
-  :root:not([data-theme]) .theme-light-only { display: none; }
-}
 
 @layer base {
   html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
@@ -96,14 +70,13 @@
   .action:hover .action-arrow, .ghost:hover .action-arrow { transform: rotate(-45deg); }
 
   .ghost { @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-full border px-6 py-3 font-semibold transition-colors duration-300; }
-  .ghost-dark { @apply border-white/20 text-white hover:border-white/60 hover:bg-white/5; }
   .ghost-light { @apply border-fg/15 text-fg hover:border-fg/50 hover:bg-fg/5; }
 
   .link-underline { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 500ms var(--ease-out-expo); }
   .link-underline:hover, .link-underline:focus-visible { background-size: 100% 1.5px; }
 
   .grain::after {
-    content: ""; pointer-events: none; position: absolute; inset: 0; z-index: 1; opacity: 0.08; mix-blend-mode: overlay;
+    content: ""; pointer-events: none; position: absolute; inset: 0; z-index: 1; opacity: 0.05; mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
@@ -135,25 +108,21 @@ html.motion [data-split] { visibility: hidden; }
 html.motion.motion-ready [data-split] { visibility: visible; }
 
 /* Transiciones entre páginas (View Transitions entre documentos) */
-::view-transition-old(root) { animation: 380ms var(--ease-out-expo) both vt-out; }
-::view-transition-new(root) { animation: 640ms var(--ease-out-expo) both vt-in; }
-::view-transition-group(site-header) { animation-duration: 0s; }
-html.theme-switching::view-transition-old(root),
-html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-html.theme-switching::view-transition-old(root) { z-index: 0; }
-html.theme-switching::view-transition-new(root) { z-index: 1; }
-html.theme-switching::view-transition-group(*) { animation-duration: 0s; }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-2vh) scale(0.985); filter: blur(6px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(4vh); } }
+::view-transition-old(root) { animation: 320ms cubic-bezier(0.4, 0, 1, 1) both vt-out; }
+::view-transition-new(root) { animation: 620ms var(--ease-out-expo) 80ms both vt-in; }
+::view-transition-group(site-header), ::view-transition-group(call-now) { animation-duration: 0s; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-1.5vh); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(2.5vh); } }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* Texto con degradado solar (se aplica también a cada palabra dividida) */
+/* Texto con degradado solar (se aplica también a cada palabra dividida).
+   Tonos naranjas con contraste suficiente sobre fondo claro para texto grande. */
 .text-sun, .text-sun .split-inner {
-  background-image: linear-gradient(100deg, var(--color-solar), var(--color-amber) 50%, var(--color-ember));
+  background-image: linear-gradient(100deg, #ea6c00, #e25c10 50%, #c2410c);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .text-sun:has(.split-inner) { background: none; }

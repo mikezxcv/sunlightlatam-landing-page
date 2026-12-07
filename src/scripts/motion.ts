@@ -93,37 +93,57 @@ function initHero() {
     .from(words, { yPercent: 115, rotate: 4, duration: 1.4, stagger: 0.07 }, 0.35)
     .from($$("[data-hero-fade]", hero), { y: 24, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.9);
 
-  // Al desplazarse: el sol sube y el contenido se aleja.
-  const scrub = { trigger: hero, start: "top top", end: "bottom top", scrub: true };
-  gsap.to("[data-hero-sun]", { yPercent: -28, scale: 1.25, ease: "none", scrollTrigger: scrub });
-  gsap.to("[data-hero-horizon]", { yPercent: -6, ease: "none", scrollTrigger: scrub });
-  gsap.to("[data-hero-content]", { yPercent: -18, opacity: 0.1, ease: "none", scrollTrigger: scrub });
+  // Al desplazarse: el sol sube y el contenido se aleja. Se anima el contenedor de
+  // cada capa (no el mismo elemento que la entrada) para que, al volver arriba,
+  // el hero recupere exactamente el estado final de la intro.
+  const horizon = hero.querySelector<HTMLElement>("[data-hero-horizon-layer]");
+  const lift = () => -(horizon?.offsetHeight ?? 0) * 0.06;
+  const scroll = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.4, invalidateOnRefresh: true },
+  });
+  scroll.to("[data-hero-sun-layer]", { yPercent: -28, scale: 1.25 }, 0)
+    .to(horizon, { y: lift }, 0)
+    .to("[data-hero-flare]", { y: lift }, 0)
+    .to("[data-hero-content]", { yPercent: -18, opacity: 0.1 }, 0);
 }
 
 /* ----------------------------------------------------------------------------
  * Animaciones genéricas activadas por atributos data-*.
  * -------------------------------------------------------------------------- */
 function initReveals() {
+  // Entradas que ocurren una sola vez. Si su punto de inicio queda más allá del final
+  // de la página (elementos al pie en pantallas altas), se reproducen directamente.
+  const once: (gsap.core.Tween | gsap.core.Timeline)[] = [];
+  const track = <T extends gsap.core.Tween | gsap.core.Timeline>(animation: T) => { once.push(animation); return animation; };
+  ScrollTrigger.addEventListener("refresh", () => {
+    const end = ScrollTrigger.maxScroll(window) - 2;
+    once.forEach((animation) => {
+      const st = animation.scrollTrigger;
+      if (st && st.start >= end && animation.progress() === 0) animation.play();
+    });
+  });
+
   $$("[data-split]").forEach((el) => {
     if (el.closest("[data-hero]")) return;
-    gsap.from(splitWords(el), {
+    track(gsap.from(splitWords(el), {
       yPercent: 115, rotate: 3, duration: 1.3, ease: "expo.out", stagger: 0.05,
       scrollTrigger: { trigger: el, start: "top 88%", once: true },
-    });
+    }));
   });
 
   $$("[data-reveal]").forEach((el) => {
-    gsap.fromTo(el, { y: 48, opacity: 0 }, {
+    track(gsap.fromTo(el, { y: 48, opacity: 0 }, {
       y: 0, opacity: 1, duration: 1.3, ease: "expo.out", delay: Number(el.dataset.reveal) || 0,
       scrollTrigger: { trigger: el, start: "top 90%", once: true },
-    });
+    }));
   });
 
   $$("[data-reveal-group]").forEach((group) => {
-    gsap.fromTo(group.children, { y: 56, opacity: 0 }, {
+    track(gsap.fromTo(group.children, { y: 56, opacity: 0 }, {
       y: 0, opacity: 1, duration: 1.2, ease: "expo.out", stagger: 0.09,
       scrollTrigger: { trigger: group, start: "top 88%", once: true },
-    });
+    }));
   });
 
   // Texto que se "enciende" palabra por palabra al hacer scroll.
@@ -167,7 +187,7 @@ function initReveals() {
 
   // Logotipo animado: los rayos se despliegan desde el sol.
   $$("[data-sunmark]").forEach((mark) => {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: mark, start: "top 85%", once: true } });
+    const tl = track(gsap.timeline({ scrollTrigger: { trigger: mark, start: "top 85%", once: true } }));
     tl.from(mark.querySelectorAll("[data-ray]"), {
       scale: 0.2, opacity: 0, rotation: (i: number) => (i < 4 ? -14 : 14), svgOrigin: mark.dataset.origin,
       duration: 1.6, ease: "expo.out", stagger: { each: 0.07, from: "center" },
@@ -178,11 +198,11 @@ function initReveals() {
   $$("[data-count]").forEach((el) => {
     const end = Number(el.dataset.count);
     const obj = { v: 0 };
-    gsap.to(obj, {
+    track(gsap.to(obj, {
       v: end, duration: 1.6, ease: "expo.out",
       onUpdate: () => { el.textContent = String(Math.round(obj.v)).padStart(2, "0"); },
       scrollTrigger: { trigger: el, start: "top 90%", once: true },
-    });
+    }));
   });
 }
 
@@ -195,8 +215,9 @@ function initStack() {
     cards.forEach((card, index) => {
       const next = cards[index + 1];
       if (!next) return;
-      gsap.to(card, {
-        scale: 0.92 - (cards.length - index - 2) * 0.02, filter: "brightness(0.55)", ease: "none",
+      // Valores de partida explícitos: interpolar el filtro desde "none" empieza en 0 (negro).
+      gsap.fromTo(card, { scale: 1, filter: "brightness(1) saturate(1)" }, {
+        scale: 0.92 - (cards.length - index - 2) * 0.02, filter: "brightness(0.92) saturate(0.85)", ease: "none",
         scrollTrigger: { trigger: next, start: "top 85%", end: "top 15%", scrub: true },
       });
     });
@@ -295,52 +316,17 @@ function initVelocity(lenis: Lenis) {
 }
 
 /* ----------------------------------------------------------------------------
- * Tema claro / oscuro: sigue al sistema hasta que la persona elige uno.
- * El cambio se revela con un círculo que nace del botón (View Transitions).
- * -------------------------------------------------------------------------- */
-function initTheme() {
-  const systemDark = matchMedia("(prefers-color-scheme: dark)");
-  const isDark = () => root.dataset.theme === "dark" || (!root.dataset.theme && systemDark.matches);
-  const buttons = $$<HTMLButtonElement>("[data-theme-toggle]");
-  const label = () => buttons.forEach((b) => {
-    b.setAttribute("aria-label", isDark() ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
-  });
-  label();
-  systemDark.addEventListener("change", label);
-  buttons.forEach((button) => button.addEventListener("click", (event) => {
-    const next = isDark() ? "light" : "dark";
-    const apply = () => {
-      root.dataset.theme = next;
-      try { localStorage.setItem("theme", next); } catch { /* almacenamiento no disponible */ }
-      label();
-    };
-    if (reduceMotion || !document.startViewTransition) { apply(); return; }
-    const x = event.clientX || window.innerWidth - 40;
-    const y = event.clientY || 40;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.classList.add("theme-switching");
-    const transition = document.startViewTransition(apply);
-    transition.ready.then(() => {
-      root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 750, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" },
-      );
-    });
-    transition.finished.finally(() => root.classList.remove("theme-switching"));
-  }));
-}
-
-/* ----------------------------------------------------------------------------
  * Arranque
  * -------------------------------------------------------------------------- */
-initTheme();
-
 if (reduceMotion) {
   const update = initHeader(() => window.scrollY);
   if (update) addEventListener("scroll", update, { passive: true });
   initMenu();
 } else {
   gsap.registerPlugin(ScrollTrigger);
+  // En el móvil la barra de direcciones cambia la altura al desplazarse: no recalcular
+  // en ese caso evita saltos en las animaciones ancladas.
+  ScrollTrigger.config({ ignoreMobileResize: true });
   const lenis = new Lenis({ lerp: 0.09, anchors: { offset: -96 }, prevent: (node: HTMLElement) => node.id === "menu-movil" });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));

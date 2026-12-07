@@ -1,7 +1,7 @@
 /**
  * Campo de órbitas del hero: anillos en perspectiva alrededor del sol con
  * partículas que giran a ritmo kepleriano (las órbitas lejanas son más lentas)
- * y un cielo de estrellas que titilan. Se detiene fuera de pantalla y con
+ * y motas de luz que titilan sobre el cielo claro. Se detiene fuera de pantalla y con
  * "reducir movimiento" se dibuja un único fotograma estático.
  */
 type Orbit = { a: number; tilt: number; phase: number; speed: number; size: number; warm: boolean; alpha: number };
@@ -30,10 +30,10 @@ export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement) {
       return {
         a, tilt: 0.16 + rand() * 0.1, phase: rand() * Math.PI * 2,
         speed: 0.9 * Math.pow(140 / a, 1.5), size: 0.6 + rand() * 1.6,
-        warm: rand() > 0.35, alpha: (0.05 + (1 - t) * 0.12) * (width < 640 ? 1.7 : 1),
+        warm: rand() > 0.3, alpha: (0.06 + (1 - t) * 0.16) * (width < 640 ? 1.5 : 1),
       };
     });
-    stars = Array.from({ length: width < 640 ? 70 : 160 }, () => ({
+    stars = Array.from({ length: width < 640 ? 50 : 110 }, () => ({
       x: rand() * width, y: rand() * height * 0.8, r: rand() * 1.1 + 0.2, phase: rand() * 6.28, speed: 0.4 + rand() * 1.4,
     }));
   }
@@ -55,8 +55,8 @@ export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement) {
 
     for (const s of stars) {
       const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-      c.globalAlpha = tw * 0.8;
-      c.fillStyle = "#fff";
+      c.globalAlpha = tw * 0.45;
+      c.fillStyle = "#f7941d";
       c.beginPath();
       c.arc(s.x + pointer.x * 6, s.y + pointer.y * 4, s.r, 0, Math.PI * 2);
       c.fill();
@@ -71,7 +71,8 @@ export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement) {
     for (const o of orbits) {
       const ry = o.a * o.tilt;
       c.globalAlpha = o.alpha;
-      c.strokeStyle = o.warm ? "#ffb347" : "#c9d3ea";
+      c.globalAlpha = o.warm ? o.alpha : o.alpha * 0.55;
+      c.strokeStyle = o.warm ? "#f47413" : "#101b30";
       c.beginPath();
       c.ellipse(cx, cy, o.a, ry, 0, Math.PI, Math.PI * 2);
       c.stroke();
@@ -80,8 +81,8 @@ export function startOrbits(canvas: HTMLCanvasElement, anchor: HTMLElement) {
       const x = cx + Math.cos(angle) * o.a;
       const y = cy + Math.sin(angle) * ry;
       if (y > cy + 2) continue; // la cara oculta queda detrás del horizonte
-      c.globalAlpha = Math.min(1, o.alpha * 6);
-      c.fillStyle = o.warm ? "#ffca08" : "#ffffff";
+      c.globalAlpha = Math.min(1, o.alpha * 5);
+      c.fillStyle = o.warm ? "#f47413" : "#101b30";
       c.beginPath();
       c.arc(x, y, o.size, 0, Math.PI * 2);
       c.fill();

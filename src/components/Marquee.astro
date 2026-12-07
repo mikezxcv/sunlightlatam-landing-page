@@ -1,12 +1,9 @@
 ---
-interface Props { items: string[]; tone?: "solar" | "night"; duration?: number; reverse?: boolean }
-const { items, tone = "solar", duration = 38, reverse = false } = Astro.props;
+interface Props { items: string[]; duration?: number; reverse?: boolean }
+const { items, duration = 38, reverse = false } = Astro.props;
 ---
 <div
-  class:list={[
-    "marquee relative overflow-hidden py-5 sm:py-6",
-    tone === "solar" ? "bg-linear-to-r from-solar via-amber to-accent text-night" : "bg-night text-white",
-  ]}
+  class="marquee relative overflow-hidden bg-linear-to-r from-solar via-amber to-accent py-5 text-night sm:py-6"
   style={`--marquee-duration:${duration}s`}
 >
   <p class="sr-only">{items.join(", ")}</p>

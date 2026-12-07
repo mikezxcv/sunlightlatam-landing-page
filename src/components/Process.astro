@@ -6,7 +6,7 @@ const steps = [
   { title: "Cuidamos", text: "Limpieza y revisión cuando el polvo, las hojas o las sombras empiezan a afectar la producción." },
 ];
 ---
-<section id="proceso" data-arc-section class="relative overflow-hidden bg-cream py-24 sm:py-32" aria-labelledby="process-title">
+<section id="proceso" data-arc-section class="relative overflow-hidden bg-paper py-24 sm:py-32" aria-labelledby="process-title">
   <div class="shell">
     <div class="grid gap-6 lg:grid-cols-2 lg:items-end">
       <div>
@@ -39,7 +39,7 @@ const steps = [
       <ol class="grid gap-12 ps-10 md:-mt-10 md:grid-cols-4 md:gap-8 md:ps-0" data-reveal-group>
         {steps.map(({ title, text }, index) => (
           <li data-arc-step class="step relative">
-            <span class="step-dot absolute top-4 -left-10 grid size-4 place-items-center rounded-full bg-cream ring-2 ring-fg/20 transition-all duration-500 md:hidden" aria-hidden="true"></span>
+            <span class="step-dot absolute top-4 -left-10 grid size-4 place-items-center rounded-full bg-paper ring-2 ring-fg/20 transition-all duration-500 md:hidden" aria-hidden="true"></span>
             <span class="step-num font-display text-6xl leading-none font-semibold tracking-tight text-fg/15 transition-colors duration-700 lg:text-7xl">0{index + 1}</span>
             <h3 class="mt-4 text-2xl font-semibold tracking-tight">{title}</h3>
             <p class="mt-3 text-fg/70 text-pretty">{text}</p>

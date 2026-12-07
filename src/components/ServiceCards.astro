@@ -7,23 +7,23 @@ interface Props { full?: boolean }
 const { full = false } = Astro.props;
 
 const tones = [
-  { card: "bg-ink text-white ring-white/10", muted: "text-white/65", chip: "bg-white/10 text-solar", link: "text-solar" },
-  { card: "bg-card text-fg ring-fg/10", muted: "text-fg/65", chip: "bg-ink text-solar", link: "text-brand" },
-  { card: "bg-linear-to-br from-solar via-amber to-accent text-night ring-black/5", muted: "text-night/75", chip: "bg-night text-solar", link: "text-night" },
+  { card: "bg-card text-fg ring-fg/10", muted: "text-fg/65", chip: "bg-linear-to-br from-solar to-accent text-night", link: "text-brand" },
+  { card: "bg-linear-to-br from-solar via-amber to-accent text-night ring-black/5", muted: "text-night/75", chip: "bg-white/90 text-brand", link: "text-night" },
+  { card: "bg-[#fff1df] text-fg ring-accent/15", muted: "text-fg/65", chip: "bg-card text-brand ring-1 ring-accent/15", link: "text-brand" },
 ];
 ---
-<section id="servicios" class="relative bg-night pt-24 pb-24 text-white sm:pt-32 sm:pb-32" aria-labelledby="services-title">
+<section id="servicios" class:list={["relative pt-24 pb-24 text-fg sm:pt-32 sm:pb-32", full ? "bg-paper" : "bg-cream"]} aria-labelledby="services-title">
   <div class="shell">
     <div class="flex flex-wrap items-end justify-between gap-8">
       <div>
-        <p class="eyebrow text-white/70" data-reveal>Servicios</p>
+        <p class="eyebrow text-brand" data-reveal>Servicios</p>
         {full ? (
           <h2 id="services-title" data-split class="display-lg mt-6 max-w-[16ch]">Tres formas de aprovechar el sol</h2>
         ) : (
           <h2 id="services-title" data-split class="display-lg mt-6 max-w-[14ch]">Lo que hacemos, de principio a fin</h2>
         )}
       </div>
-      <p class="max-w-sm text-lg text-white/60" data-reveal>
+      <p class="max-w-sm text-lg text-fg/65" data-reveal>
         Desde el primer diagnóstico hasta la revisión periódica de tus paneles, un mismo equipo acompaña tu proyecto.
       </p>
     </div>
@@ -33,7 +33,7 @@ const tones = [
         const tone = tones[index % tones.length];
         return (
           <li class="service-slot sticky" style={`--i:${index}`}>
-            <article data-stack-card class:list={["group relative grid origin-top overflow-hidden rounded-4xl ring-1 md:grid-cols-2", tone.card]}>
+            <article data-stack-card class:list={["group relative grid origin-top overflow-hidden rounded-4xl shadow-[0_40px_80px_-48px_rgb(16_27_48/0.45)] ring-1 md:grid-cols-2", tone.card]}>
               <div class="flex flex-col p-6 sm:p-10 lg:p-14">
                 <div class="flex items-center justify-between">
                   <span class:list={["grid size-14 place-items-center rounded-2xl", tone.chip]}><Icon name={icon} class="size-7" /></span>
@@ -53,7 +53,7 @@ const tones = [
               </div>
               <div class="relative order-first h-52 overflow-hidden sm:h-64 md:order-0 md:h-auto md:min-h-full">
                 <Image src={image} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 45vw, 100vw" class="absolute inset-0 size-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105" />
-                <div class="absolute inset-0 bg-linear-to-t from-black/30 to-transparent"></div>
+                <div class="absolute inset-0 bg-linear-to-t from-black/20 to-transparent"></div>
               </div>
             </article>
           </li>
@@ -71,5 +71,5 @@ const tones = [
   }
   /* En pantallas muy bajas la tarjeta no cabe completa: se desactiva el apilado */
   @media (max-height: 620px) { .service-slot { position: static; } }
-  .service-slot:focus-within article { outline: 2px solid var(--color-solar); outline-offset: 4px; }
+  .service-slot:focus-within article { outline: 2px solid var(--color-accent); outline-offset: 4px; }
 </style>

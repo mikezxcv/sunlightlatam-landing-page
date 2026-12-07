@@ -33,7 +33,8 @@ El resultado de producción se genera en `dist/`.
 - `src/scripts/orbits.ts` dibuja las órbitas y estrellas del hero en un canvas.
 - Las transiciones entre páginas usan View Transitions de CSS (`@view-transition`).
 - Con "reducir movimiento" activado o sin JavaScript, todo el contenido se muestra sin animaciones.
-- Tema claro y oscuro: sigue el modo del sistema y el botón de la cabecera guarda la elección en `localStorage`. Los colores de superficie (`paper`, `cream`, `card`, `fg`, `brand`) se redefinen para el tema oscuro en `src/styles/global.css`.
+- Tema claro único: no hay selector de tema. Los colores de superficie (`paper`, `cream`, `card`, `fg`, `brand`) están en `@theme` de `src/styles/global.css`.
+- Hero: cada capa animada (sol, horizonte) tiene un contenedor para el scroll (`data-hero-*-layer`) y un hijo para la entrada; no animes la misma propiedad desde la intro y desde el scroll en el mismo elemento.
 
 ## SEO y dominio público
 

@@ -4,7 +4,7 @@ import { business } from "../data/business";
 ---
 <a
   data-call
-  class="call-now fixed z-40 inline-flex min-h-12 items-center gap-3 rounded-full bg-night/85 py-2 ps-2 pe-5 font-semibold text-white shadow-[0_20px_40px_-15px_rgb(0_0_0/0.6)] ring-1 ring-white/15 backdrop-blur-xl transition-colors hover:bg-ink [bottom:max(1rem,env(safe-area-inset-bottom))] [right:max(1rem,env(safe-area-inset-right))]"
+  class="call-now fixed z-40 inline-flex min-h-12 items-center gap-3 rounded-full bg-card/90 py-2 ps-2 pe-5 font-semibold text-fg shadow-[0_20px_40px_-18px_rgb(16_27_48/0.45)] ring-1 ring-fg/10 backdrop-blur-xl transition-colors hover:bg-card [bottom:max(1rem,env(safe-area-inset-bottom))] [right:max(1rem,env(safe-area-inset-right))]"
   href={business.phoneHref ?? "/contacto/"}
   aria-label={business.phoneHref ? `Llamar a ${business.name}` : `Contacto de ${business.name}`}
 >

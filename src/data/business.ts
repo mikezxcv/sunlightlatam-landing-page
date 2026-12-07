@@ -1,6 +1,5 @@
 import profile from "./business.json";
 import logo from "../assets/marca/firma-horizontal.png";
-import logoDark from "../assets/marca/firma-horizontal-oscura.png";
 import mark from "../assets/marca/simbolo-solar.png";
 
 const phone = profile.phonePrimary.trim();
@@ -19,7 +18,6 @@ export const business = {
   phoneDisplay,
   phoneHref: phone ? `tel:${phone}` : undefined,
   logo,
-  logoDark,
   mark,
 };
 
